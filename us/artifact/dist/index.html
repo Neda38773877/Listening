@@ -134,6 +134,20 @@ nav.tabs a[aria-current=page] svg{stroke:var(--rose)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:700px){main{padding-top:48px}}
 
+/* ---------- dreams ---------- */
+.dreams{list-style:none;margin:0;padding:0}
+.dreams li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dreams li:last-child{border-bottom:0}
+.dreams .txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.dreams li.done .txt>div:first-child{text-decoration:line-through;color:var(--muted)}
+.check{position:relative;width:24px;height:24px;flex:none;margin:2px 0 0;display:block}
+.check input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer;z-index:1}
+.check span{position:absolute;inset:0;border:1.6px solid var(--sage);border-radius:50%;background:#fff;transition:.2s}
+.check input:checked+span{background:var(--sage-deep);border-color:var(--sage-deep)}
+.check input:checked+span::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.check input:focus-visible+span{box-shadow:0 0 0 4px rgba(111,134,104,.25)}
+.gesture{background:var(--sage-soft);border-color:#d6dfd0}
+
 main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .soft-note{font-size:13.5px;color:var(--muted);text-align:center;margin:14px 8px}
 body{overscroll-behavior:none}
@@ -242,9 +256,9 @@ const QUESTIONS = [
   Q('d3', 'dreams', 'How do you picture our life together in five years?',
     'زندگی مشترک ما را پنج سال دیگر چطور تصور می‌کنی؟',
     'Kako zamišljaš naš zajednički život za pet godina?'),
-  Q('d4', 'dreams', 'Describe a place where you dream of waking up together.',
-    'جایی را توصیف کن که دوست داری در آن با هم از خواب بیدار شویم.',
-    'Opiši mesto na kome sanjaš da se zajedno budimo.'),
+  Q('d4', 'dreams', 'Which values do you most want our life together to be built on?',
+    'دوست داری زندگی مشترک ما بر پایه‌ی کدام ارزش‌ها ساخته شود؟',
+    'Na kojim vrednostima najviše želiš da gradimo naš zajednički život?'),
   Q('d5', 'dreams', 'What is something new you would love us to learn or try together?',
     'چه چیز تازه‌ای را دوست داری با هم یاد بگیریم یا امتحان کنیم؟',
     'Šta novo bi ti bilo zanimljivo da zajedno naučimo ili probamo?'),
@@ -264,25 +278,54 @@ const QUESTIONS = [
   Q('v5', 'everyday', 'What makes our home feel truly ours?',
     'چه چیزی خانه‌ی ما را واقعاً «مال ما» می‌کند؟',
     'Šta čini naš dom zaista našim?'),
-  // — fun & playful
-  Q('p1', 'playful', 'If your partner had a magical superpower, which one would you pick for them?',
-    'اگر عشقت یک ابرقدرت جادویی داشت، دوست داشتی کدام باشد؟',
-    'Kad bi osoba koju voliš imala magičnu supermoć, koja bi ti se najviše dopala?'),
-  Q('p2', 'playful', 'What is our favorite nickname or inside joke?',
-    'محبوب‌ترین لقب یا شوخی مخصوص ما دو نفر چیست؟',
-    'Koji je naš omiljeni nadimak ili šala koju razumemo samo nas dvoje?'),
-  Q('p3', 'playful', 'If our story were a film, what would it be called, and what genre would it be?',
-    'اگر داستان ما یک فیلم بود، اسمش چه می‌شد و از چه ژانری بود؟',
-    'Da je naša priča film, kako bi se zvao i kog bi bio žanra?'),
-  Q('p4', 'playful', 'If we could spend one week anywhere in the world, where would we go?',
-    'اگر می‌توانستیم یک هفته هر جای دنیا باشیم، کجا می‌رفتیم؟',
-    'Da možemo nedelju dana da provedemo bilo gde na svetu, kuda bismo otišli?'),
-  Q('p5', 'playful', 'If we were a pair of animals, which would we be, and why?',
-    'اگر ما دو حیوان بودیم، کدام حیوان‌ها بودیم و چرا؟',
-    'Kad bismo bili par životinja, koje bismo bile i zašto?'),
+  // — teamwork & growth (research-based: turning toward, stress-buffering, rituals of connection)
+  Q('g1', 'growth', 'What is one small thing your partner did recently that showed you they notice you and care?',
+    'عشقت اخیراً چه کار کوچکی کرد که نشان داد تو را می‌بیند و برایش مهمی؟',
+    'Koja mala stvar koju je osoba koju voliš nedavno učinila ti je pokazala da te primećuje i da joj je stalo?'),
+  Q('g2', 'growth', 'What helps you feel that we are a team when life gets busy or stressful?',
+    'چه چیزی در روزهای شلوغ و پراسترس به تو این حس را می‌دهد که ما هم‌تیمی هستیم؟',
+    'Šta ti u užurbanim i stresnim danima daje osećaj da smo tim?'),
+  Q('g3', 'growth', 'What is one thing you would like us to do more often because it brings us closer?',
+    'چه کاری را دوست داری بیشتر با هم انجام دهیم چون ما را به هم نزدیک‌تر می‌کند؟',
+    'Šta bi ti značilo da češće radimo zajedno, jer nas zbližava?'),
+  Q('g4', 'growth', 'How do you like us to reconnect after a day apart?',
+    'بعد از یک روز دوری، دوست داری چطور دوباره به هم وصل شویم؟',
+    'Kako voliš da se ponovo povežemo nakon dana provedenog odvojeno?'),
+  Q('g5', 'growth', 'What small habit would you like us to build together this month?',
+    'این ماه دوست داری چه عادت کوچکی را با هم شروع کنیم؟',
+    'Koju malu naviku bi ti bilo drago da zajedno izgradimo ovog meseca?'),
 ];
 
 const QUESTION_BY_ID = new Map(QUESTIONS.map((q) => [q.id, q]));
+
+// One tiny, concrete action per theme (from well-studied couple practices: 6-second kiss, specific appreciation,
+// turning toward small bids, stress-reducing conversation, rituals of connection). Never a task list, never scored.
+const CATEGORY_TIPS = {
+  emotional: { en: 'Hug or kiss your partner for a full six seconds today — long enough to really feel it.',
+    fa: 'امروز یک آغوش یا بوسه‌ی کامل شش‌ثانیه‌ای بده؛ آن‌قدر طولانی که واقعاً حسش کنید.',
+    sr: 'Danas zagrli ili poljubi osobu koju voliš punih šest sekundi — dovoljno dugo da se zaista oseti.' },
+  appreciation: { en: 'Tell your partner one specific thing you appreciated today, in person or by message.',
+    fa: 'امروز یک چیز مشخص را که قدرش را دانستی به عشقت بگو، حضوری یا با پیام.',
+    sr: 'Danas osobi koju voliš reci jednu konkretnu stvar koju kod nje ceniš — uživo ili porukom.' },
+  needs: { en: 'Ask “What would help you most today?” — then listen without trying to fix anything.',
+    fa: 'بپرس «امروز چه چیزی بیشتر از همه کمکت می‌کند؟» و بدون اینکه بخواهی مشکلی را حل کنی، فقط گوش بده.',
+    sr: 'Pitaj „Šta bi ti danas najviše pomoglo?“ — pa slušaj, bez pokušaja da išta popravljaš.' },
+  memories: { en: 'Send your partner a photo or a memory of the two of you, just because.',
+    fa: 'یک عکس یا خاطره از خودتان دو نفر برای عشقت بفرست، فقط همین‌طوری.',
+    sr: 'Pošalji osobi koju voliš fotografiju ili sećanje na vas dvoje, samo tako.' },
+  romance: { en: 'Do one small, unexpected loving thing: a note, a favorite treat, a long hug.',
+    fa: 'یک کار کوچک و دوست‌داشتنی که انتظارش را ندارد انجام بده: یک یادداشت، خوراکی مورد علاقه‌اش، یک آغوش طولانی.',
+    sr: 'Uradi jednu malu, neočekivanu nežnost: poruku, omiljenu poslasticu, dug zagrljaj.' },
+  dreams: { en: 'Spend five minutes talking about one thing you both look forward to.',
+    fa: 'پنج دقیقه درباره‌ی چیزی صحبت کنید که هر دو منتظرش هستید.',
+    sr: 'Pet minuta razgovarajte o nečemu čemu se oboje radujete.' },
+  everyday: { en: 'When your partner says something to you today, put your phone down and turn toward them.',
+    fa: 'امروز وقتی عشقت چیزی به تو گفت، گوشی را بگذار کنار و رو به او بچرخ.',
+    sr: 'Kada ti osoba koju voliš danas nešto kaže, spusti telefon i okreni se prema njoj.' },
+  growth: { en: 'Say thank you for one thing your partner does that you usually take for granted.',
+    fa: 'بابت یک کاری که عشقت انجام می‌دهد و معمولاً عادی‌اش می‌گیری تشکر کن.',
+    sr: 'Zahvali se za jednu stvar koju osoba koju voliš radi, a koju obično uzimaš zdravo za gotovo.' },
+};
 
 // ---- deterministic, per-couple order -------------------------------------
 // Categories are interleaved so consecutive days always feel different, and no
@@ -336,6 +379,12 @@ const LANGS = [
 
 const STR = {
   en: {
+    navDreams: 'Dreams', dreamsTitle: 'Our Dreams', dreamsLead: 'What we want to build, live and have — together.',
+    kGoal: 'In five years', kExp: 'To experience together', kHave: 'To have',
+    phGoal: 'A goal for our next five years…', phExp: 'Something we’d love to live together…', phHave: 'Something we’d love to have…',
+    addItem: 'Add', byWho: 'added by {name}', dreamsEmpty: 'Nothing here yet.', markDone: 'Mark as done',
+    gestureTitle: 'A small gesture for today',
+    about: 'Inspired by research-based practices for couples (such as the Gottman method and emotionally focused therapy). A gentle daily habit, not a substitute for therapy.',
     tagline: 'Closer, one question at a time.',
     signIn: 'Sign in', createAccount: 'Create account', email: 'Email', password: 'Password',
     passwordHint: 'At least 8 characters', yourName: 'Your name',
@@ -380,6 +429,12 @@ const STR = {
     },
   },
   fa: {
+    navDreams: 'رؤیاها', dreamsTitle: 'رؤیاهای ما', dreamsLead: 'آنچه می‌خواهیم با هم بسازیم، تجربه کنیم و داشته باشیم.',
+    kGoal: 'پنج سال دیگر', kExp: 'تجربه‌هایی که با هم می‌خواهیم', kHave: 'چیزهایی که دوست داریم داشته باشیم',
+    phGoal: 'یک هدف برای پنج سال آینده‌مان…', phExp: 'چیزی که دوست داریم با هم تجربه کنیم…', phHave: 'چیزی که دوست داریم داشته باشیم…',
+    addItem: 'افزودن', byWho: 'افزوده‌ی {name}', dreamsEmpty: 'هنوز چیزی نیست.', markDone: 'انجام شد',
+    gestureTitle: 'یک حرکت کوچک برای امروز',
+    about: 'الهام‌گرفته از روش‌های پژوهش‌محور برای زوج‌ها (مثل روش گاتمن و زوج‌درمانی هیجان‌مدار). یک عادت ملایم روزانه، نه جایگزین درمان.',
     tagline: 'هر روز با یک پرسش، نزدیک‌تر.',
     signIn: 'ورود', createAccount: 'ساخت حساب', email: 'ایمیل', password: 'گذرواژه',
     passwordHint: 'دست‌کم ۸ نویسه', yourName: 'نام تو',
@@ -424,6 +479,12 @@ const STR = {
     },
   },
   sr: {
+    navDreams: 'Snovi', dreamsTitle: 'Naši snovi', dreamsLead: 'Šta želimo da gradimo, doživimo i imamo — zajedno.',
+    kGoal: 'Za pet godina', kExp: 'Da doživimo zajedno', kHave: 'Da imamo',
+    phGoal: 'Cilj za narednih pet godina…', phExp: 'Nešto što bismo voleli da doživimo zajedno…', phHave: 'Nešto što bismo voleli da imamo…',
+    addItem: 'Dodaj', byWho: 'dodato: {name}', dreamsEmpty: 'Još nema ničega.', markDone: 'Označi kao ostvareno',
+    gestureTitle: 'Mali gest za danas',
+    about: 'Inspirisano istraživačkim praksama za parove (poput Gotmanovog metoda i emocionalno fokusirane terapije). Nežna svakodnevna navika, ne zamena za terapiju.',
     tagline: 'Sve bliži, jednim pitanjem dnevno.',
     signIn: 'Prijava', createAccount: 'Napravi nalog', email: 'E-pošta', password: 'Lozinka',
     passwordHint: 'Najmanje 8 znakova', yourName: 'Tvoje ime',
@@ -555,6 +616,7 @@ const heartSvg = () => icon(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d
 const ICONS = {
   today: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg>`,
   memories: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>',
+  dreams: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.8 1.4 5.8L12 15.9 7 18.9l1.4-5.8L4 9.3l5.8-.7z"/></svg>',
   settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
 };
 const b64 = (buf) => { let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s); };
@@ -576,7 +638,7 @@ function localYmd(date, tz) {
 const daysBetween = (a, b) => { const t = (s) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((t(b) - t(a)) / 864e5); };
 
 // ---------- state ----------
-const S = { ready: false, fatal: null, uid: null, lang: null, name: '', members: [], entries: [], keys: [], hearts: [], memories: [], priv: {}, plain: {}, route: 'today', draft: '', form: null };
+const S = { ready: false, fatal: null, uid: null, lang: null, name: '', members: [], entries: [], keys: [], hearts: [], memories: [], goals: [], priv: {}, plain: {}, route: 'today', draft: '', form: null };
 const $app = document.getElementById('app'), $toast = document.getElementById('toast'), $off = document.getElementById('offline');
 let db = null, toastT;
 const lang = () => S.lang || 'en';
@@ -646,7 +708,7 @@ let prevRevealed = null;
 function onData() {
   const T = today();
   if (T) { const r = dayState(T.qdate).revealed; if (prevRevealed === false && r) toast(t('newMoment')); prevRevealed = r; }
-  const typing = document.activeElement?.tagName === 'TEXTAREA' || document.activeElement?.tagName === 'INPUT';
+  const ae = document.activeElement, typing = ae?.tagName === 'TEXTAREA' || (ae?.tagName === 'INPUT' && !/checkbox|file|radio|button|submit/.test(ae.type));
   if (!typing) render(); else patchStatus();
   reveals();
 }
@@ -662,6 +724,7 @@ async function start(hot = {}) {
     listen('entries', (r) => { S.entries = r; });
     listen('keys', (r) => { S.keys = r; });
     listen('hearts', (r) => { S.hearts = r; });
+    listen('goals', (r) => { S.goals = r.sort((a, b) => Number(a.done) - Number(b.done) || b.at - a.at); });
     listen('memories', (r) => { S.memories = r.sort((a, b) => (b.mdate || '').localeCompare(a.mdate || '') || b.at - a.at); });
     db.collection('data/users/' + S.uid).onSnapshot((snap) => {
       S.priv = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
@@ -704,6 +767,26 @@ function statusLine(T, st) {
 }
 function patchStatus() { const T = today(); const el = document.getElementById('status'); if (T && el) el.replaceWith(statusLine(T, dayState(T.qdate))); }
 
+const gesture = (q) => { const tip = CATEGORY_TIPS[q.cat]?.[lang()]; return tip ? h('div', { class: 'card soft gesture' }, h('div', { class: 'eyebrow' }, t('gestureTitle')), h('p', { class: 'answer', style: 'font-size:16px' }, tip)) : null; };
+
+function dreamsView() {
+  const wrap = h('div', null, h('div', { class: 'top' }, brand()), h('h2', null, t('dreamsTitle')), h('p', { class: 'lead', style: 'margin-top:6px' }, t('dreamsLead')));
+  const nameOf = (uid) => S.members.find((m) => m.uid === uid)?.name || t('partnerFallback');
+  for (const [kind, title, ph] of [['goal', t('kGoal'), t('phGoal')], ['exp', t('kExp'), t('phExp')], ['have', t('kHave'), t('phHave')]]) {
+    const items = S.goals.filter((g) => g.kind === kind);
+    const input = h('input', { maxlength: 200, placeholder: ph, 'aria-label': title, dir: 'auto' });
+    wrap.append(h('section', { class: 'card' }, h('div', { class: 'eyebrow' }, title),
+      items.length ? h('ul', { class: 'dreams' }, items.map((g) => h('li', { class: g.done ? 'done' : '' },
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: g.done, 'aria-label': t('markDone'), onchange: (e) => safely(() => db.doc('goals/' + g.id).set({ uid: g.uid, kind: g.kind, text: g.text, at: g.at, done: e.target.checked })) }), h('span', null)),
+        h('div', { class: 'txt' }, h('div', { dir: 'auto' }, g.text), h('div', { class: 'small' }, t('byWho', { name: nameOf(g.uid) }))),
+        h('button', { class: 'link', 'aria-label': t('del'), onclick: () => safely(() => db.doc('goals/' + g.id).delete()) }, '×')))) : h('p', { class: 'small', style: 'margin:0 0 12px' }, t('dreamsEmpty')),
+      h('form', { class: 'row', style: 'flex-wrap:nowrap;margin-top:10px', onsubmit: (ev) => { ev.preventDefault(); const text = input.value.trim(); if (!text) return;
+        safely(() => db.doc('goals/g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).set({ uid: S.uid, kind, text, done: false, at: Date.now() })); input.value = ''; } },
+        input, h('button', { class: 'btn', type: 'submit', style: 'padding-inline:18px' }, t('addItem')))));
+  }
+  return wrap;
+}
+
 function todayView() {
   const T = today(), c = couple(); if (!T) return loading();
   const st = dayState(T.qdate), q = T.q.text[lang()], pname = c.partner?.name || t('partnerFallback');
@@ -717,11 +800,11 @@ function todayView() {
     const hearts = h('div', { class: 'hearts' }, h('button', { class: 'heart-btn' + (st.hearts.mine ? ' on' : ''), 'aria-pressed': String(st.hearts.mine), onclick: () => safely(async () => {
       const ref = db.doc(`hearts/${T.qdate}_${S.uid}`); if (st.hearts.mine) await ref.delete(); else await ref.set({ uid: S.uid, date: T.qdate });
     }) }, heartSvg(), st.hearts.mine ? t('heartSent') : t('heartSend')), st.hearts.partner && h('span', { class: 'got' }, '♡ ' + t('heartGot', { name: pname })));
-    out.push(hearts);
+    out.push(hearts, gesture(T.q));
   } else if (st.mine && !st.mine.skipped) {
     out.push(qcard(h('div', null, h('div', { class: 'who' }, t('you')), h('p', { class: 'answer', dir: 'auto' }, st.myText ?? ''),
       h('div', { class: 'note', style: 'margin-top:18px' }, st.both ? x('wait', { name: pname }) : t('saved')))));
-    out.push(statusLine(T, st));
+    out.push(statusLine(T, st), gesture(T.q));
   } else {
     const err = h('div', { class: 'err', role: 'alert' });
     const ta = h('textarea', { id: 'ans', dir: 'auto', maxlength: 1500, placeholder: t('placeholder'), 'aria-label': q }); ta.value = S.draft;
@@ -807,11 +890,11 @@ function settingsView() {
   return h('div', null, h('div', { class: 'top' }, brand()), h('h2', { style: 'margin-bottom:18px' }, t('setTitle')),
     h('div', { class: 'card' }, h('label', { for: 'sn', style: 'margin-top:0' }, t('nameLabel')), name, h('div', { class: 'sep' }), h('label', { style: 'margin-top:0' }, t('language')),
       langSwitch(lang(), (l) => { S.lang = l; applyLang(); render(); saveSettings({ lang: l }); })),
-    h('p', { class: 'soft-note' }, x('lite')));
+    h('p', { class: 'soft-note' }, t('about')), h('p', { class: 'soft-note' }, x('lite')));
 }
 
 function tabs() {
-  const items = [['today', t('navToday')], ['memories', t('navMemories')], ['settings', t('navSettings')]];
+  const items = [['today', t('navToday')], ['dreams', t('navDreams')], ['memories', t('navMemories')], ['settings', t('navSettings')]];
   return h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'bar' }, items.map(([r, label]) => h('a', { href: '#', role: 'button', 'aria-current': (S.route === r || (r === 'today' && S.route === 'moments')) ? 'page' : null, onclick: (e) => { e.preventDefault(); S.route = r; render(); window.scrollTo(0, 0); } }, icon(ICONS[r]), label))));
 }
 
@@ -824,7 +907,7 @@ function render() {
   else if (!S.ready) view = loading();
   else if (c.full) view = h('div', { class: 'card center' }, icon(sleepyCat()), h('p', { class: 'lead', style: 'margin:0' }, x('full')));
   else if (!c.me) view = introView();
-  else { nav = true; view = S.route === 'memories' ? memoriesView() : S.route === 'settings' ? settingsView() : S.route === 'moments' ? momentsView() : todayView(); }
+  else { nav = true; view = S.route === 'dreams' ? dreamsView() : S.route === 'memories' ? memoriesView() : S.route === 'settings' ? settingsView() : S.route === 'moments' ? momentsView() : todayView(); }
   $app.replaceChildren(view, nav ? tabs() : '');
   if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); try { el.setSelectionRange(ss, ss); } catch { /* not text */ } } }
 }

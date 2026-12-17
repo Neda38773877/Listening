@@ -81,6 +81,17 @@ CREATE TABLE IF NOT EXISTS memories (
   created_at INTEGER NOT NULL
 );
 
+-- Shared dreams: five-year goals, experiences to live together, things to have. Visible to both from the start.
+CREATE TABLE IF NOT EXISTS goals (
+  id         INTEGER PRIMARY KEY,
+  couple_id  INTEGER NOT NULL REFERENCES couples(id),
+  user_id    INTEGER NOT NULL REFERENCES users(id),
+  kind       TEXT NOT NULL CHECK (kind IN ('goal','exp','have')),
+  text       TEXT NOT NULL,
+  done       INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+
 -- Primary key = the duplicate-notification guard: a (user, kind, day) pair can be claimed once.
 CREATE TABLE IF NOT EXISTS notif_log (
   user_id    INTEGER NOT NULL,

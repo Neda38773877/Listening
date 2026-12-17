@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { db, tx, PHOTO_DIR } from './db.js';
-import { QUESTIONS, questionForDay } from './questions.js';
+import { CATEGORY_TIPS, QUESTIONS, questionForDay } from './questions.js';
 import { notifyOnce, randomToken, VAPID_PUBLIC_KEY } from './push.js';
 import { daysBetween, localParts, parseHM, validTz } from './util.js';
 
@@ -65,7 +65,7 @@ export function dayInfo(couple, now = new Date()) {
   const q = questionForDay(`couple-${couple.id}-${couple.created_at}`, daysBetween(couple.start_date, qdate));
   return { qdate, q };
 }
-const questionOut = (q) => ({ id: q.id, cat: q.cat, text: q.text });
+const questionOut = (q) => ({ id: q.id, cat: q.cat, text: q.text, tip: CATEGORY_TIPS[q.cat] });
 
 function dayState(user, couple, qdate) {
   const rows = db.prepare('SELECT * FROM answers WHERE couple_id=? AND qdate=?').all(couple.id, qdate);
@@ -362,6 +362,34 @@ export function createApp() {
     if (!m) throw new HttpError(404, 'not_found');
     db.prepare('DELETE FROM memories WHERE id=?').run(m.id);
     if (m.photo) fs.rm(path.join(PHOTO_DIR, m.photo), { force: true }, () => {});
+    res.json({ ok: true });
+  });
+
+  // ---------- dreams ----------
+  const goalOut = (g, me) => ({ id: g.id, kind: g.kind, text: g.text, done: !!g.done, mine: g.user_id === me, by: g.by });
+  api.get('/goals', needUser, (req, res) => {
+    const couple = coupleOf(req.user);
+    const rows = db.prepare(`SELECT g.*, u.name AS by FROM goals g JOIN users u ON u.id=g.user_id WHERE g.couple_id=? ORDER BY g.done, g.id DESC`).all(couple.id);
+    res.json({ goals: rows.map((g) => goalOut(g, req.user.id)) });
+  });
+  api.post('/goals', needUser, json, (req, res) => {
+    const couple = coupleOf(req.user);
+    const kind = req.body?.kind, text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+    if (!['goal', 'exp', 'have'].includes(kind) || !text || text.length > 200) throw bad();
+    const id = db.prepare('INSERT INTO goals(couple_id,user_id,kind,text,created_at) VALUES(?,?,?,?,?)').run(couple.id, req.user.id, kind, text, Date.now()).lastInsertRowid;
+    const g = db.prepare('SELECT g.*, u.name AS by FROM goals g JOIN users u ON u.id=g.user_id WHERE g.id=?').get(id);
+    res.status(201).json({ goal: goalOut(g, req.user.id) });
+  });
+  api.patch('/goals/:id', needUser, json, (req, res) => {
+    const couple = coupleOf(req.user);
+    const r = db.prepare('UPDATE goals SET done=? WHERE id=? AND couple_id=?').run(req.body?.done ? 1 : 0, Number(req.params.id), couple.id);
+    if (!r.changes) throw new HttpError(404, 'not_found');
+    res.json({ ok: true });
+  });
+  api.delete('/goals/:id', needUser, (req, res) => {
+    const couple = coupleOf(req.user);
+    const r = db.prepare('DELETE FROM goals WHERE id=? AND couple_id=?').run(Number(req.params.id), couple.id);
+    if (!r.changes) throw new HttpError(404, 'not_found');
     res.json({ ok: true });
   });
 

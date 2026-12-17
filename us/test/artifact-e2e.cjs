@@ -34,8 +34,14 @@ const mock = ({ uid }) => {
   assert.match(await B.textContent('.cards2'), /coffee/); assert.match(await A.textContent('.cards2'), /دستم را می‌گیری/);
   await B.click('.heart-btn'); await A.waitForSelector('.got');
   await A.screenshot({ path: process.argv[2] || '/tmp/artifact-a.png' });
+  await A.waitForSelector('.gesture');
+  // dreams: shared instantly
+  await A.click('nav.tabs a:nth-child(2)'); await A.fill('.card:nth-of-type(1) input[type=text], section:nth-of-type(1) form input', 'Own a small house with a garden'); await A.press('section:nth-of-type(1) form input', 'Enter');
+  await B.click('nav.tabs a:nth-child(2)'); await B.waitForSelector('text=Own a small house');
+  await B.click('.dreams .check'); await B.waitForSelector('.dreams li.done');
+  await A.click('nav.tabs a:nth-child(1)');
   // memories
-  await A.click('nav.tabs a:nth-child(2)'); await A.click('.fab'); await A.fill('#mt', 'Lisbon'); await A.fill('#mb', 'Tram 28'); await A.click('button:has-text("Save")');
-  await B.click('nav.tabs a:nth-child(2)'); await B.waitForSelector('article.mem h3'); assert.equal(await B.textContent('article.mem h3'), 'Lisbon');
+  await A.click('nav.tabs a:nth-child(3)'); await A.click('.fab'); await A.fill('#mt', 'Lisbon'); await A.fill('#mb', 'Tram 28'); await A.click('button:has-text("Save")');
+  await B.click('nav.tabs a:nth-child(3)'); await B.waitForSelector('article.mem h3'); assert.equal(await B.textContent('article.mem h3'), 'Lisbon');
   console.log('ARTIFACT E2E OK'); await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });

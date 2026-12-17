@@ -7,6 +7,12 @@ export const LANGS = [
 
 export const STR = {
   en: {
+    navDreams: 'Dreams', dreamsTitle: 'Our Dreams', dreamsLead: 'What we want to build, live and have — together.',
+    kGoal: 'In five years', kExp: 'To experience together', kHave: 'To have',
+    phGoal: 'A goal for our next five years…', phExp: 'Something we’d love to live together…', phHave: 'Something we’d love to have…',
+    addItem: 'Add', byWho: 'added by {name}', dreamsEmpty: 'Nothing here yet.', markDone: 'Mark as done',
+    gestureTitle: 'A small gesture for today',
+    about: 'Inspired by research-based practices for couples (such as the Gottman method and emotionally focused therapy). A gentle daily habit, not a substitute for therapy.',
     tagline: 'Closer, one question at a time.',
     signIn: 'Sign in', createAccount: 'Create account', email: 'Email', password: 'Password',
     passwordHint: 'At least 8 characters', yourName: 'Your name',
@@ -51,6 +57,12 @@ export const STR = {
     },
   },
   fa: {
+    navDreams: 'رؤیاها', dreamsTitle: 'رؤیاهای ما', dreamsLead: 'آنچه می‌خواهیم با هم بسازیم، تجربه کنیم و داشته باشیم.',
+    kGoal: 'پنج سال دیگر', kExp: 'تجربه‌هایی که با هم می‌خواهیم', kHave: 'چیزهایی که دوست داریم داشته باشیم',
+    phGoal: 'یک هدف برای پنج سال آینده‌مان…', phExp: 'چیزی که دوست داریم با هم تجربه کنیم…', phHave: 'چیزی که دوست داریم داشته باشیم…',
+    addItem: 'افزودن', byWho: 'افزوده‌ی {name}', dreamsEmpty: 'هنوز چیزی نیست.', markDone: 'انجام شد',
+    gestureTitle: 'یک حرکت کوچک برای امروز',
+    about: 'الهام‌گرفته از روش‌های پژوهش‌محور برای زوج‌ها (مثل روش گاتمن و زوج‌درمانی هیجان‌مدار). یک عادت ملایم روزانه، نه جایگزین درمان.',
     tagline: 'هر روز با یک پرسش، نزدیک‌تر.',
     signIn: 'ورود', createAccount: 'ساخت حساب', email: 'ایمیل', password: 'گذرواژه',
     passwordHint: 'دست‌کم ۸ نویسه', yourName: 'نام تو',
@@ -95,6 +107,12 @@ export const STR = {
     },
   },
   sr: {
+    navDreams: 'Snovi', dreamsTitle: 'Naši snovi', dreamsLead: 'Šta želimo da gradimo, doživimo i imamo — zajedno.',
+    kGoal: 'Za pet godina', kExp: 'Da doživimo zajedno', kHave: 'Da imamo',
+    phGoal: 'Cilj za narednih pet godina…', phExp: 'Nešto što bismo voleli da doživimo zajedno…', phHave: 'Nešto što bismo voleli da imamo…',
+    addItem: 'Dodaj', byWho: 'dodato: {name}', dreamsEmpty: 'Još nema ničega.', markDone: 'Označi kao ostvareno',
+    gestureTitle: 'Mali gest za danas',
+    about: 'Inspirisano istraživačkim praksama za parove (poput Gotmanovog metoda i emocionalno fokusirane terapije). Nežna svakodnevna navika, ne zamena za terapiju.',
     tagline: 'Sve bliži, jednim pitanjem dnevno.',
     signIn: 'Prijava', createAccount: 'Napravi nalog', email: 'E-pošta', password: 'Lozinka',
     passwordHint: 'Najmanje 8 znakova', yourName: 'Tvoje ime',

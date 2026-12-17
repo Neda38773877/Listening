@@ -131,3 +131,17 @@ nav.tabs a[aria-current=page] svg{stroke:var(--rose)}
 .toast{position:fixed;inset-inline:16px;bottom:calc(98px + env(safe-area-inset-bottom));margin:auto;max-width:360px;background:var(--ink);color:#fff;text-align:center;border-radius:999px;padding:12px 20px;font-size:15px;z-index:10;animation:rise .35s ease}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:700px){main{padding-top:48px}}
+
+/* ---------- dreams ---------- */
+.dreams{list-style:none;margin:0;padding:0}
+.dreams li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dreams li:last-child{border-bottom:0}
+.dreams .txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.dreams li.done .txt>div:first-child{text-decoration:line-through;color:var(--muted)}
+.check{position:relative;width:24px;height:24px;flex:none;margin:2px 0 0;display:block}
+.check input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer;z-index:1}
+.check span{position:absolute;inset:0;border:1.6px solid var(--sage);border-radius:50%;background:#fff;transition:.2s}
+.check input:checked+span{background:var(--sage-deep);border-color:var(--sage-deep)}
+.check input:checked+span::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.check input:focus-visible+span{box-shadow:0 0 0 4px rgba(111,134,104,.25)}
+.gesture{background:var(--sage-soft);border-color:#d6dfd0}

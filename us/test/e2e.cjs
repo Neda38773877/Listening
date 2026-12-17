@@ -64,8 +64,17 @@ const uniq = Date.now().toString(36);
   await A.waitForSelector('.got');
   await shot(A, '09-revealed-sr');
 
+  // --- dreams (shared list, both see it)
+  await A.waitForSelector('.gesture');
+  await A.click('nav.tabs a:nth-child(2)');
+  await A.fill('section:nth-of-type(1) form input', 'Kupiti malu kuću sa baštom'); await A.press('section:nth-of-type(1) form input', 'Enter');
+  await A.waitForSelector('.dreams li');
+  await shot(A, '09b-dreams-sr');
+  await B.click('nav.tabs a:nth-child(2)'); await B.waitForSelector('.dreams li');
+  assert.match(await B.textContent('.dreams'), /baštom/);
+  await A.click('nav.tabs a:nth-child(1)');
   // --- memories + settings
-  await A.click('nav.tabs a:has-text("Uspomene")');
+  await A.click('nav.tabs a:nth-child(3)');
   await A.click('.fab');
   await A.fill('#mt', 'Lisabon'); await A.fill('#mb', 'Tramvaj 28, sladoled.'); await A.fill('#md', '2024-05-01');
   await A.setInputFiles('#ph', { name: 'p.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') });
@@ -73,7 +82,7 @@ const uniq = Date.now().toString(36);
   await A.click('button:has-text("Sačuvaj")');
   await A.waitForSelector('article.mem');
   await shot(A, '10-memories-sr');
-  await B.click('nav.tabs a:nth-child(2)');
+  await B.click('nav.tabs a:nth-child(3)');
   await B.waitForSelector('article.mem h3');
   assert.equal(await B.textContent('article.mem h3'), 'Lisabon');
   await A.click('nav.tabs a:has-text("Podešavanja")');

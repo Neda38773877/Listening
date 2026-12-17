@@ -38,6 +38,7 @@ const heartSvg = () => icon(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d
 const ICONS = {
   today: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg>`,
   memories: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>',
+  dreams: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.8 1.4 5.8L12 15.9 7 18.9l1.4-5.8L4 9.3l5.8-.7z"/></svg>',
   settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
 };
 const b64 = (buf) => { let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s); };
@@ -59,7 +60,7 @@ function localYmd(date, tz) {
 const daysBetween = (a, b) => { const t = (s) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((t(b) - t(a)) / 864e5); };
 
 // ---------- state ----------
-const S = { ready: false, fatal: null, uid: null, lang: null, name: '', members: [], entries: [], keys: [], hearts: [], memories: [], priv: {}, plain: {}, route: 'today', draft: '', form: null };
+const S = { ready: false, fatal: null, uid: null, lang: null, name: '', members: [], entries: [], keys: [], hearts: [], memories: [], goals: [], priv: {}, plain: {}, route: 'today', draft: '', form: null };
 const $app = document.getElementById('app'), $toast = document.getElementById('toast'), $off = document.getElementById('offline');
 let db = null, toastT;
 const lang = () => S.lang || 'en';
@@ -129,7 +130,7 @@ let prevRevealed = null;
 function onData() {
   const T = today();
   if (T) { const r = dayState(T.qdate).revealed; if (prevRevealed === false && r) toast(t('newMoment')); prevRevealed = r; }
-  const typing = document.activeElement?.tagName === 'TEXTAREA' || document.activeElement?.tagName === 'INPUT';
+  const ae = document.activeElement, typing = ae?.tagName === 'TEXTAREA' || (ae?.tagName === 'INPUT' && !/checkbox|file|radio|button|submit/.test(ae.type));
   if (!typing) render(); else patchStatus();
   reveals();
 }
@@ -145,6 +146,7 @@ async function start(hot = {}) {
     listen('entries', (r) => { S.entries = r; });
     listen('keys', (r) => { S.keys = r; });
     listen('hearts', (r) => { S.hearts = r; });
+    listen('goals', (r) => { S.goals = r.sort((a, b) => Number(a.done) - Number(b.done) || b.at - a.at); });
     listen('memories', (r) => { S.memories = r.sort((a, b) => (b.mdate || '').localeCompare(a.mdate || '') || b.at - a.at); });
     db.collection('data/users/' + S.uid).onSnapshot((snap) => {
       S.priv = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
@@ -187,6 +189,26 @@ function statusLine(T, st) {
 }
 function patchStatus() { const T = today(); const el = document.getElementById('status'); if (T && el) el.replaceWith(statusLine(T, dayState(T.qdate))); }
 
+const gesture = (q) => { const tip = CATEGORY_TIPS[q.cat]?.[lang()]; return tip ? h('div', { class: 'card soft gesture' }, h('div', { class: 'eyebrow' }, t('gestureTitle')), h('p', { class: 'answer', style: 'font-size:16px' }, tip)) : null; };
+
+function dreamsView() {
+  const wrap = h('div', null, h('div', { class: 'top' }, brand()), h('h2', null, t('dreamsTitle')), h('p', { class: 'lead', style: 'margin-top:6px' }, t('dreamsLead')));
+  const nameOf = (uid) => S.members.find((m) => m.uid === uid)?.name || t('partnerFallback');
+  for (const [kind, title, ph] of [['goal', t('kGoal'), t('phGoal')], ['exp', t('kExp'), t('phExp')], ['have', t('kHave'), t('phHave')]]) {
+    const items = S.goals.filter((g) => g.kind === kind);
+    const input = h('input', { maxlength: 200, placeholder: ph, 'aria-label': title, dir: 'auto' });
+    wrap.append(h('section', { class: 'card' }, h('div', { class: 'eyebrow' }, title),
+      items.length ? h('ul', { class: 'dreams' }, items.map((g) => h('li', { class: g.done ? 'done' : '' },
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: g.done, 'aria-label': t('markDone'), onchange: (e) => safely(() => db.doc('goals/' + g.id).set({ uid: g.uid, kind: g.kind, text: g.text, at: g.at, done: e.target.checked })) }), h('span', null)),
+        h('div', { class: 'txt' }, h('div', { dir: 'auto' }, g.text), h('div', { class: 'small' }, t('byWho', { name: nameOf(g.uid) }))),
+        h('button', { class: 'link', 'aria-label': t('del'), onclick: () => safely(() => db.doc('goals/' + g.id).delete()) }, '×')))) : h('p', { class: 'small', style: 'margin:0 0 12px' }, t('dreamsEmpty')),
+      h('form', { class: 'row', style: 'flex-wrap:nowrap;margin-top:10px', onsubmit: (ev) => { ev.preventDefault(); const text = input.value.trim(); if (!text) return;
+        safely(() => db.doc('goals/g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).set({ uid: S.uid, kind, text, done: false, at: Date.now() })); input.value = ''; } },
+        input, h('button', { class: 'btn', type: 'submit', style: 'padding-inline:18px' }, t('addItem')))));
+  }
+  return wrap;
+}
+
 function todayView() {
   const T = today(), c = couple(); if (!T) return loading();
   const st = dayState(T.qdate), q = T.q.text[lang()], pname = c.partner?.name || t('partnerFallback');
@@ -200,11 +222,11 @@ function todayView() {
     const hearts = h('div', { class: 'hearts' }, h('button', { class: 'heart-btn' + (st.hearts.mine ? ' on' : ''), 'aria-pressed': String(st.hearts.mine), onclick: () => safely(async () => {
       const ref = db.doc(`hearts/${T.qdate}_${S.uid}`); if (st.hearts.mine) await ref.delete(); else await ref.set({ uid: S.uid, date: T.qdate });
     }) }, heartSvg(), st.hearts.mine ? t('heartSent') : t('heartSend')), st.hearts.partner && h('span', { class: 'got' }, '♡ ' + t('heartGot', { name: pname })));
-    out.push(hearts);
+    out.push(hearts, gesture(T.q));
   } else if (st.mine && !st.mine.skipped) {
     out.push(qcard(h('div', null, h('div', { class: 'who' }, t('you')), h('p', { class: 'answer', dir: 'auto' }, st.myText ?? ''),
       h('div', { class: 'note', style: 'margin-top:18px' }, st.both ? x('wait', { name: pname }) : t('saved')))));
-    out.push(statusLine(T, st));
+    out.push(statusLine(T, st), gesture(T.q));
   } else {
     const err = h('div', { class: 'err', role: 'alert' });
     const ta = h('textarea', { id: 'ans', dir: 'auto', maxlength: 1500, placeholder: t('placeholder'), 'aria-label': q }); ta.value = S.draft;
@@ -290,11 +312,11 @@ function settingsView() {
   return h('div', null, h('div', { class: 'top' }, brand()), h('h2', { style: 'margin-bottom:18px' }, t('setTitle')),
     h('div', { class: 'card' }, h('label', { for: 'sn', style: 'margin-top:0' }, t('nameLabel')), name, h('div', { class: 'sep' }), h('label', { style: 'margin-top:0' }, t('language')),
       langSwitch(lang(), (l) => { S.lang = l; applyLang(); render(); saveSettings({ lang: l }); })),
-    h('p', { class: 'soft-note' }, x('lite')));
+    h('p', { class: 'soft-note' }, t('about')), h('p', { class: 'soft-note' }, x('lite')));
 }
 
 function tabs() {
-  const items = [['today', t('navToday')], ['memories', t('navMemories')], ['settings', t('navSettings')]];
+  const items = [['today', t('navToday')], ['dreams', t('navDreams')], ['memories', t('navMemories')], ['settings', t('navSettings')]];
   return h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'bar' }, items.map(([r, label]) => h('a', { href: '#', role: 'button', 'aria-current': (S.route === r || (r === 'today' && S.route === 'moments')) ? 'page' : null, onclick: (e) => { e.preventDefault(); S.route = r; render(); window.scrollTo(0, 0); } }, icon(ICONS[r]), label))));
 }
 
@@ -307,7 +329,7 @@ function render() {
   else if (!S.ready) view = loading();
   else if (c.full) view = h('div', { class: 'card center' }, icon(sleepyCat()), h('p', { class: 'lead', style: 'margin:0' }, x('full')));
   else if (!c.me) view = introView();
-  else { nav = true; view = S.route === 'memories' ? memoriesView() : S.route === 'settings' ? settingsView() : S.route === 'moments' ? momentsView() : todayView(); }
+  else { nav = true; view = S.route === 'dreams' ? dreamsView() : S.route === 'memories' ? memoriesView() : S.route === 'settings' ? settingsView() : S.route === 'moments' ? momentsView() : todayView(); }
   $app.replaceChildren(view, nav ? tabs() : '');
   if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); try { el.setSelectionRange(ss, ss); } catch { /* not text */ } } }
 }
