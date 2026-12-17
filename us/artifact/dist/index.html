@@ -158,6 +158,9 @@ button.chip:hover{background:var(--blush)}
 .ck-share input{width:20px;height:20px;padding:0;margin:3px 0 0;flex:none;accent-color:var(--sage-deep)}
 .checkin label{margin-top:16px}
 
+.tr-note{margin-top:6px}
+.tr-note .link{padding:0 2px;font-size:13px}
+
 main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .soft-note{font-size:13.5px;color:var(--muted);text-align:center;margin:14px 8px}
 body{overscroll-behavior:none}
@@ -620,13 +623,13 @@ const MOODS = ['close', 'okay', 'distant', 'hurt'];
 const UNSAID = ['no', 'little', 'yes'];
 const NEEDS = ['heard', 'closeness', 'help', 'time', 'thanks', 'space', 'none'];
 
-function checkinSummary({ h, t }, c) {
+function checkinSummary({ h, t, tx }, c, fromPartner = false) {
   return h('div', { class: 'ck-sum' },
     h('div', { class: 'chips' },
       h('span', { class: 'chip on' }, t('m_' + c.mood)),
       c.unsaid !== 'no' && h('span', { class: 'chip' }, t('cUnsaid').replace(/\?$/, '') + ': ' + t('u_' + c.unsaid)),
       (c.needs || []).filter((n) => n !== 'none').map((n) => h('span', { class: 'chip' }, t('n_' + n)))),
-    c.note && h('p', { class: 'answer', dir: 'auto', style: 'font-size:16px;margin-top:10px' }, c.note));
+    c.note && (fromPartner && tx ? tx(c.note, 'font-size:16px;margin-top:10px') : h('p', { class: 'answer', dir: 'auto', style: 'font-size:16px;margin-top:10px' }, c.note)));
 }
 
 function chipRow({ h }, options, label, selected, multi, onChange) {
@@ -691,7 +694,7 @@ function checkinHistory(deps, mine, theirs, partnerName, fmtDate) {
     return h('section', { class: 'card' }, h('div', { class: 'eyebrow' }, fmtDate(d)),
       m && h('div', null, h('div', { class: 'who' }, t('cMine') + ' · ' + (m.shared ? t('cShared') : t('cPrivate'))), checkinSummary(deps, m)),
       m && p && h('div', { class: 'sep' }),
-      p && h('div', null, h('div', { class: 'who' }, h('bdi', null, partnerName), ' · ' + t('cShared')), checkinSummary(deps, p)));
+      p && h('div', null, h('div', { class: 'who' }, h('bdi', null, partnerName), ' · ' + t('cShared')), checkinSummary(deps, p, true)));
   }));
 }
 
@@ -705,16 +708,19 @@ const X = {
     share: 'Your partner isn’t here yet. Share this page with them (Share → their email, as someone who can edit). They’ll appear here when they open it.',
     wait: 'You’ve both answered ✓ Your answers unlock the moment {name} opens the app.', lite: 'This link edition updates live while it’s open. Reminders arrive with the full installable app.',
     loadFail: 'Couldn’t open the shared space. Please reload.', writeFail: 'That couldn’t be saved. Please try again.', hint: 'Both answers unlock together.',
+    trOffer: 'Translate your partner’s writing into your language automatically? The text is sent to Claude only to be translated.', trYes: 'Yes, translate', trNo: 'No thanks', trSetting: 'Translate my partner’s writing', trLabel: 'Translated', trOriginal: 'Original', trShow: 'Translation',
     needEdit: 'Your account can only view this page, so nothing can be saved. Ask the owner to share it with you again as someone who can edit.' },
   fa: { pickName: 'چه صدایت کنیم؟', cont: 'ادامه', full: 'این فضا از قبل دو نفر دارد.',
     share: 'عشقت هنوز اینجا نیست. این صفحه را برایش بفرست (Share ← ایمیلش، با دسترسی ویرایش). وقتی بازش کند اینجا ظاهر می‌شود.',
     wait: 'هر دو پاسخ داده‌اید ✓ پاسخ‌ها همین‌که {name} برنامه را باز کند، باز می‌شوند.', lite: 'این نسخه‌ی لینکی تا وقتی باز است زنده به‌روز می‌شود. یادآوری‌ها با نسخه‌ی کامل نصب‌شدنی می‌آیند.',
     loadFail: 'فضای مشترک باز نشد. صفحه را دوباره بارگذاری کن.', writeFail: 'ذخیره نشد. دوباره امتحان کن.', hint: 'پاسخ هر دو با هم باز می‌شود.',
+    trOffer: 'نوشته‌های عشقت خودکار به زبان تو ترجمه شود؟ متن فقط برای ترجمه به Claude فرستاده می‌شود.', trYes: 'بله، ترجمه کن', trNo: 'نه، ممنون', trSetting: 'ترجمه‌ی نوشته‌های عشقم', trLabel: 'ترجمه‌شده', trOriginal: 'متن اصلی', trShow: 'ترجمه',
     needEdit: 'حساب تو فقط اجازه‌ی دیدن این صفحه را دارد و چیزی ذخیره نمی‌شود. از صاحب صفحه بخواه دوباره آن را با دسترسی «ویرایش» برایت به اشتراک بگذارد.' },
   sr: { pickName: 'Kako da te zovemo?', cont: 'Nastavi', full: 'Ovaj prostor već pripada dvoje.',
     share: 'Osoba koju voliš još nije ovde. Podeli ovu stranicu sa njom (Share → njena e-pošta, kao osoba koja može da menja). Pojaviće se ovde kad je otvori.',
     wait: 'Oboje ste odgovorili ✓ Odgovori se otključavaju čim {name} otvori aplikaciju.', lite: 'Ova verzija preko linka se osvežava uživo dok je otvorena. Podsetnici stižu uz punu aplikaciju koja se instalira.',
     loadFail: 'Nije moguće otvoriti zajednički prostor. Osveži stranicu.', writeFail: 'Nije sačuvano. Pokušaj ponovo.', hint: 'Oba odgovora se otključavaju zajedno.',
+    trOffer: 'Želiš li da se tekstovi osobe koju voliš automatski prevode na tvoj jezik? Tekst se šalje Claude-u samo radi prevoda.', trYes: 'Da, prevedi', trNo: 'Ne, hvala', trSetting: 'Prevedi tekstove osobe koju volim', trLabel: 'Prevedeno', trOriginal: 'Original', trShow: 'Prevod',
     needEdit: 'Tvoj nalog može samo da gleda ovu stranicu, pa se ništa ne može sačuvati. Zamoli vlasnika da je ponovo podeli sa tobom kao osobom koja može da menja.' },
 };
 
@@ -775,6 +781,53 @@ function applyLang() { const m = meta(); document.documentElement.lang = m.code 
 function detectLang() { const n = (navigator.language || 'en').toLowerCase(); return n.startsWith('fa') ? 'fa' : /^(sr|hr|bs)/.test(n) ? 'sr' : 'en'; }
 window.addEventListener('offline', () => { $off.hidden = false; $off.textContent = STR[lang()].offline; });
 window.addEventListener('online', () => { $off.hidden = true; });
+
+// ---------- translation of the partner's writing into MY language (opt-in, via the viewer's own Claude access) ----------
+const LANGNAME = { en: 'English', fa: 'Persian (Farsi)', sr: 'Serbian in Latin script' };
+const TR = new Map(), TRBUSY = new Map(), TRFAIL = new Set();
+let sampleNs;                       // undefined = not asked yet, null = unavailable
+let trChain = Promise.resolve();
+const djb = (str) => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + str.length; };
+const trKey = (text) => lang() + '|' + djb(text);
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
+const arabicScript = (s) => (s.match(/[\u0600-\u06FF]/g) || []).length > s.replace(/\s/g, '').length * 0.4;
+const trOn = () => S.priv.settings?.translate === true;
+function trPeek(text) { const k = trKey(text); return TR.get(k) ?? lsGet('us.tr.' + k); }
+function translate(text) {
+  const k = trKey(text), hit = trPeek(text); if (hit != null) return Promise.resolve(hit);
+  if (TRFAIL.has(k)) return Promise.resolve(null);
+  if (lang() === 'fa' && arabicScript(text)) return Promise.resolve(null); // already Persian
+  if (TRBUSY.has(k)) return TRBUSY.get(k);
+  const run = trChain.then(async () => {
+    try {
+      if (sampleNs === undefined) sampleNs = await claude.use('sample');
+      if (!sampleNs) return null;
+      const r = await sampleNs(`You translate short messages between two partners in love. Translate the TEXT into ${LANGNAME[lang()]}, keeping the tone, warmth and meaning. If it is already written in that language, return it exactly unchanged. Output only the translation, nothing else.\n\nTEXT:\n${text}`, { modelTier: 'quick' });
+      const out = (r.text || '').trim(); if (!out) throw new Error('empty');
+      TR.set(k, out); lsSet('us.tr.' + k, out); return out;
+    } catch { TRFAIL.add(k); return null; } finally { TRBUSY.delete(k); }
+  });
+  trChain = run.catch(() => {}); TRBUSY.set(k, run); return run;
+}
+/** Partner text: shown in my language when translation is on, with a one-tap way back to the original. */
+function trText(text, style, tag = 'p') {
+  const para = (txt) => h(tag, { class: tag === 'p' ? 'answer' : null, dir: 'auto', style: style || null }, txt);
+  const plain = para(text); if (!trOn() || !text) return plain;
+  const wrap = h('div', { class: 'trwrap' }, plain);
+  const showTranslated = (tr) => {
+    let orig = false;
+    const draw = () => wrap.replaceChildren(para(orig ? text : tr), h('div', { class: 'small tr-note' }, '🌐 ' + (orig ? t('trOriginal') : x('trLabel')) + ' · ',
+      h('button', { class: 'link', type: 'button', onclick: () => { orig = !orig; draw(); } }, orig ? x('trShow') : x('trOriginal'))));
+    draw();
+  };
+  const ok = (tr) => tr && tr.trim() !== text.trim();
+  const cached = trPeek(text);
+  if (cached != null) { if (ok(cached)) showTranslated(cached); return wrap; }
+  translate(text).then((tr) => { if (ok(tr) && wrap.isConnected) showTranslated(tr); else if (ok(tr)) render(); });
+  return wrap;
+}
+const setTranslate = (on) => saveSettings({ translate: on });
 
 // ---------- derived data ----------
 const couple = () => {
@@ -843,6 +896,7 @@ async function start(hot = {}) {
     if (!db || !user) { S.fatal = 'loadFail'; return render(); }
     S.uid = String(await user.id());
     try { canWrite = await user.can('data.write'); } catch { canWrite = null; }
+    claude.use('sample').then((v) => { sampleNs = v; render(); }).catch(() => { sampleNs = null; });
     listen('members', (r) => { S.members = r; });
     listen('entries', (r) => { S.entries = r; });
     listen('keys', (r) => { S.keys = r; });
@@ -906,13 +960,19 @@ function dreamsView() {
     wrap.append(h('section', { class: 'card' }, h('div', { class: 'eyebrow' }, title),
       items.length ? h('ul', { class: 'dreams' }, items.map((g) => h('li', { class: g.done ? 'done' : '' },
         h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: g.done, 'aria-label': t('markDone'), onchange: (e) => safely(() => db.doc('goals/' + g.id).set({ uid: g.uid, kind: g.kind, text: g.text, at: g.at, done: e.target.checked })) }), h('span', null)),
-        h('div', { class: 'txt' }, h('div', { dir: 'auto' }, g.text), h('div', { class: 'small' }, t('byWho', { name: nameOf(g.uid) }))),
+        h('div', { class: 'txt' }, g.uid !== S.uid ? trText(g.text, 'font-size:16px;margin:0') : h('div', { dir: 'auto' }, g.text), h('div', { class: 'small' }, t('byWho', { name: nameOf(g.uid) }))),
         h('button', { class: 'link', 'aria-label': t('del'), onclick: () => safely(() => db.doc('goals/' + g.id).delete()) }, '×')))) : h('p', { class: 'small', style: 'margin:0 0 12px' }, t('dreamsEmpty')),
       h('form', { class: 'row', style: 'flex-wrap:nowrap;margin-top:10px', onsubmit: (ev) => { ev.preventDefault(); const text = input.value.trim(); if (!text) return;
         safely(() => db.doc('goals/g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).set({ uid: S.uid, kind, text, done: false, at: Date.now() })); input.value = ''; } },
         input, h('button', { class: 'btn', type: 'submit', style: 'padding-inline:18px' }, t('addItem')))));
   }
   return wrap;
+}
+
+function translateOffer() {
+  if (S.priv.settings?.translate !== undefined || sampleNs === null) return null;
+  return h('div', { class: 'card soft nudge' }, h('span', null, x('trOffer')), h('div', { class: 'row', style: 'justify-content:flex-start' },
+    h('button', { class: 'btn sage', onclick: () => setTranslate(true) }, x('trYes')), h('button', { class: 'link', onclick: () => setTranslate(false) }, x('trNo'))));
 }
 
 function checkinBlock(T) {
@@ -935,7 +995,7 @@ function checkinsView() {
   const mine = Object.entries(S.priv).filter(([k]) => k.startsWith('c_')).map(([, v]) => v);
   const theirs = c.partner ? S.shares.filter((x) => x.uid === c.partner.uid) : [];
   return h('div', null, h('div', { class: 'top' }, brand(), h('button', { class: 'link', onclick: () => { S.route = 'today'; render(); } }, t('back'))), h('h2', { style: 'margin-bottom:18px' }, t('cHistoryTitle')),
-    checkinHistory({ h, t }, mine, theirs, c.partner?.name || t('partnerFallback'), fullDate));
+    checkinHistory({ h, t, tx: trText }, mine, theirs, c.partner?.name || t('partnerFallback'), fullDate));
 }
 
 function todayView() {
@@ -947,7 +1007,8 @@ function todayView() {
   if (st.revealed) {
     out.push(qcard(null));
     out.push(h('div', { class: 'cards2' }, h('div', { class: 'card' }, h('div', { class: 'who' }, t('you')), h('p', { class: 'answer', dir: 'auto' }, st.myText)),
-      h('div', { class: 'card' }, h('div', { class: 'who' }, h('bdi', null, pname)), h('p', { class: 'answer', dir: 'auto' }, st.theirText))));
+      h('div', { class: 'card' }, h('div', { class: 'who' }, h('bdi', null, pname)), trText(st.theirText))));
+    out.push(translateOffer());
     const hearts = h('div', { class: 'hearts' }, h('button', { class: 'heart-btn' + (st.hearts.mine ? ' on' : ''), 'aria-pressed': String(st.hearts.mine), onclick: () => safely(async () => {
       const ref = db.doc(`hearts/${T.qdate}_${S.uid}`); if (st.hearts.mine) await ref.delete(); else await ref.set({ uid: S.uid, date: T.qdate });
     }) }, heartSvg(), st.hearts.mine ? t('heartSent') : t('heartSend')), st.hearts.partner && h('span', { class: 'got' }, '♡ ' + t('heartGot', { name: pname })));
@@ -988,7 +1049,7 @@ function momentsView() {
     const q = QUESTION_BY_ID.get(st.mine.qid);
     wrap.append(h('section', { class: 'card' }, h('div', { class: 'eyebrow' }, fullDate(d)), q && h('h2', { class: 'question', style: 'font-size:24px' }, q.text[lang()]),
       h('div', { class: 'who' }, t('you')), h('p', { class: 'answer', dir: 'auto' }, st.myText), h('div', { class: 'sep' }),
-      h('div', { class: 'who' }, h('bdi', null, c.partner?.name || t('partnerFallback'))), h('p', { class: 'answer', dir: 'auto' }, st.theirText),
+      h('div', { class: 'who' }, h('bdi', null, c.partner?.name || t('partnerFallback'))), trText(st.theirText),
       (st.hearts.mine || st.hearts.partner) && h('div', { class: 'got', style: 'margin-top:12px' }, '♡'.repeat(Number(st.hearts.mine) + Number(st.hearts.partner)))));
   }
   return wrap;
@@ -1029,8 +1090,8 @@ function memoriesView() {
     const draw = () => slot.replaceChildren(sure ? h('span', null, h('button', { class: 'link', onclick: () => safely(() => db.doc('memories/' + m.id).delete()) }, t('yes')), h('button', { class: 'link', onclick: () => { sure = false; draw(); } }, t('cancel')))
       : h('button', { class: 'link', onclick: () => { sure = true; draw(); } }, t('del')));
     draw();
-    wrap.append(h('article', { class: 'card mem' }, m.photo && h('img', { src: m.photo, alt: m.title || '' }), m.title && h('h3', { dir: 'auto' }, m.title), m.mdate && h('div', { class: 'when' }, fullDate(m.mdate)),
-      m.body && h('p', { class: 'answer', dir: 'auto', style: 'font-size:16px' }, m.body), h('div', { class: 'row', style: 'margin-top:8px;justify-content:flex-end' }, slot)));
+    wrap.append(h('article', { class: 'card mem' }, m.photo && h('img', { src: m.photo, alt: m.title || '' }), m.title && (m.uid !== S.uid ? trText(m.title, null, 'h3') : h('h3', { dir: 'auto' }, m.title)), m.mdate && h('div', { class: 'when' }, fullDate(m.mdate)),
+      m.body && (m.uid !== S.uid ? trText(m.body, 'font-size:16px') : h('p', { class: 'answer', dir: 'auto', style: 'font-size:16px' }, m.body)), h('div', { class: 'row', style: 'margin-top:8px;justify-content:flex-end' }, slot)));
   }
   return wrap;
 }
@@ -1042,6 +1103,8 @@ function settingsView() {
   return h('div', null, h('div', { class: 'top' }, brand()), h('h2', { style: 'margin-bottom:18px' }, t('setTitle')),
     h('div', { class: 'card' }, h('label', { for: 'sn', style: 'margin-top:0' }, t('nameLabel')), name, h('div', { class: 'sep' }), h('label', { style: 'margin-top:0' }, t('language')),
       langSwitch(lang(), (l) => { S.lang = l; applyLang(); render(); saveSettings({ lang: l }); })),
+    sampleNs !== null && h('div', { class: 'card' }, h('div', { class: 'row' }, h('span', null, x('trSetting')),
+      h('label', { class: 'switch', style: 'margin:0' }, h('input', { type: 'checkbox', checked: trOn(), 'aria-label': x('trSetting'), onchange: (e) => setTranslate(e.target.checked) }), h('span')))),
     h('p', { class: 'soft-note' }, t('about')), h('p', { class: 'soft-note' }, x('lite')));
 }
 

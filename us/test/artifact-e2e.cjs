@@ -8,7 +8,8 @@ const mock = ({ uid }) => {
     doc: (p) => ({ set: async (v) => { const d = read(); d[p] = JSON.parse(JSON.stringify(v)); write(d); }, delete: async () => { const d = read(); delete d[p]; write(d); } }),
     collection: (c) => ({ onSnapshot: (cb) => { let last = ''; const tick = () => { const docs = docsOf(c); const s = JSON.stringify(docs.map((d) => [d.id, d.data()])); if (s !== last) { last = s; cb({ docs }); } }; tick(); const i = setInterval(tick, 120); return () => clearInterval(i); } }),
   };
-  window.claude = { use: async (n) => (n === 'db' ? dbApi : n === 'user' ? { id: async () => uid } : null) };
+  const sample = async (prompt) => ({ text: '«TR» ' + prompt.split('TEXT:\n')[1] });
+  window.claude = { use: async (n) => (n === 'db' ? dbApi : n === 'user' ? { id: async () => uid } : n === 'sample' ? sample : null) };
 };
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 2 });
@@ -32,6 +33,10 @@ const mock = ({ uid }) => {
   await B.fill('#ans', 'وقتی دستم را می‌گیری'); await B.click('button:has-text("ثبت پاسخ")');
   await B.waitForSelector('.cards2', { timeout: 8000 }); await A.waitForSelector('.cards2', { timeout: 8000 });
   assert.match(await B.textContent('.cards2'), /coffee/); assert.match(await A.textContent('.cards2'), /دستم را می‌گیری/);
+  // translation is opt-in; A (English) reads B's Persian answer in English
+  await A.waitForSelector('text=Translate your partner’s writing'); assert.ok(!(await A.content()).includes('«TR»'));
+  await A.click('button:has-text("Yes, translate")'); await A.waitForSelector('.cards2 .tr-note'); assert.match(await A.textContent('.cards2'), /«TR»/);
+  await A.click('.cards2 .tr-note button'); assert.match(await A.textContent('.cards2'), /دستم را می‌گیری/);
   await B.click('.heart-btn'); await A.waitForSelector('.got');
   await A.screenshot({ path: process.argv[2] || '/tmp/artifact-a.png' });
   await A.waitForSelector('.gesture');

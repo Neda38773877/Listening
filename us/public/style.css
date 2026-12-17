@@ -155,3 +155,6 @@ button.chip:hover{background:var(--blush)}
 .ck-share{display:flex;gap:12px;align-items:flex-start;margin-top:18px;color:var(--ink);font-size:15px;cursor:pointer}
 .ck-share input{width:20px;height:20px;padding:0;margin:3px 0 0;flex:none;accent-color:var(--sage-deep)}
 .checkin label{margin-top:16px}
+
+.tr-note{margin-top:6px}
+.tr-note .link{padding:0 2px;font-size:13px}

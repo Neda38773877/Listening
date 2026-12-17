@@ -5,13 +5,13 @@ const MOODS = ['close', 'okay', 'distant', 'hurt'];
 const UNSAID = ['no', 'little', 'yes'];
 const NEEDS = ['heard', 'closeness', 'help', 'time', 'thanks', 'space', 'none'];
 
-export function checkinSummary({ h, t }, c) {
+export function checkinSummary({ h, t, tx }, c, fromPartner = false) {
   return h('div', { class: 'ck-sum' },
     h('div', { class: 'chips' },
       h('span', { class: 'chip on' }, t('m_' + c.mood)),
       c.unsaid !== 'no' && h('span', { class: 'chip' }, t('cUnsaid').replace(/\?$/, '') + ': ' + t('u_' + c.unsaid)),
       (c.needs || []).filter((n) => n !== 'none').map((n) => h('span', { class: 'chip' }, t('n_' + n)))),
-    c.note && h('p', { class: 'answer', dir: 'auto', style: 'font-size:16px;margin-top:10px' }, c.note));
+    c.note && (fromPartner && tx ? tx(c.note, 'font-size:16px;margin-top:10px') : h('p', { class: 'answer', dir: 'auto', style: 'font-size:16px;margin-top:10px' }, c.note)));
 }
 
 function chipRow({ h }, options, label, selected, multi, onChange) {
@@ -76,6 +76,6 @@ export function checkinHistory(deps, mine, theirs, partnerName, fmtDate) {
     return h('section', { class: 'card' }, h('div', { class: 'eyebrow' }, fmtDate(d)),
       m && h('div', null, h('div', { class: 'who' }, t('cMine') + ' · ' + (m.shared ? t('cShared') : t('cPrivate'))), checkinSummary(deps, m)),
       m && p && h('div', { class: 'sep' }),
-      p && h('div', null, h('div', { class: 'who' }, h('bdi', null, partnerName), ' · ' + t('cShared')), checkinSummary(deps, p)));
+      p && h('div', null, h('div', { class: 'who' }, h('bdi', null, partnerName), ' · ' + t('cShared')), checkinSummary(deps, p, true)));
   }));
 }
