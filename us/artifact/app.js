@@ -180,7 +180,7 @@ function introView() {
     const c = couple();
     await db.doc(`members/${S.uid}`).set({ uid: S.uid, name, tz, at: Date.now(), startDate: c.first ? c.first.startDate : localYmd(new Date(), tz) });
     await saveSettings({ name, lang: lang() });
-    } catch { err.textContent = failMsg(); }
+    } catch { err.textContent = x('needEdit'); } // the first write only fails for accounts held to view level
   };
   return h('div', null,
     h('div', { class: 'center', style: 'margin:26px 0 22px' }, h('div', { class: 'brand', style: 'justify-content:center;font-size:48px' }, 'Us', icon(catFace())), icon(coupleCats()), h('p', { class: 'lead', style: 'margin:8px 0 0' }, t('tagline'))),
