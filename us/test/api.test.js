@@ -206,3 +206,24 @@ test('settings: language and notification preferences are per person', async () 
   assert.equal((await a.req('PATCH', '/api/me', { lang: 'de' })).status, 400);
   assert.equal((await a.req('PATCH', '/api/me', { notify_time: '25:00' })).status, 400);
 });
+
+test('check-ins: private by default, partner only ever sees what is shared', async () => {
+  const a = await signup('cora', 'en'), b = await signup('dax', 'sr');
+  const code = (await a.req('POST', '/api/couple')).body.couple.inviteCode;
+  await b.req('POST', '/api/couple/join', { code });
+  assert.equal((await a.req('PUT', '/api/checkin', { mood: 'angry', unsaid: 'yes', needs: ['heard'] })).status, 400);
+  const secret = 'I felt unheard at dinner';
+  const r = await a.req('PUT', '/api/checkin', { mood: 'hurt', unsaid: 'yes', needs: ['heard', 'bogus'], note: secret, shared: false });
+  assert.equal(r.status, 200); assert.deepEqual(r.body.checkin.needs, ['heard']);
+  assert.equal((await a.req('GET', '/api/checkins')).body.mine.length, 1);
+  let theirs = (await b.req('GET', '/api/checkins')).body;
+  assert.equal(theirs.theirs.length, 0); assert.ok(!JSON.stringify(theirs).includes('unheard'));
+  // editing the same day updates, not duplicates; sharing opens it to the partner
+  await a.req('PUT', '/api/checkin', { mood: 'okay', unsaid: 'little', needs: ['none'], note: secret, shared: true });
+  assert.equal((await a.req('GET', '/api/checkins')).body.mine.length, 1);
+  theirs = (await b.req('GET', '/api/checkins')).body;
+  assert.equal(theirs.theirs.length, 1); assert.equal(theirs.theirs[0].note, secret); assert.equal(theirs.mine.length, 0);
+  // un-share closes it again
+  await a.req('PUT', '/api/checkin', { mood: 'okay', unsaid: 'little', needs: ['none'], note: secret, shared: false });
+  assert.equal((await b.req('GET', '/api/checkins')).body.theirs.length, 0);
+});

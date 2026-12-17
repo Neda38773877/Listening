@@ -64,6 +64,12 @@ const uniq = Date.now().toString(36);
   await A.waitForSelector('.got');
   await shot(A, '09-revealed-sr');
 
+  // --- check-in (private) then history
+  await A.click('.checkin .chip:text-is("Blizu")'); await A.click('.checkin .chip:text-is("Ne")'); await A.click('.checkin .chip:text-is("Bliskost")');
+  await A.click('.checkin button[type=submit]'); await A.waitForSelector('.checkin .ck-sum');
+  await B.reload(); await B.waitForSelector('.checkin');
+  assert.ok(!(await B.content()).includes('ck-sum'));
+  await shot(A, '09a-checkin-sr');
   // --- dreams (shared list, both see it)
   await A.waitForSelector('.gesture');
   await A.click('nav.tabs a:nth-child(2)');

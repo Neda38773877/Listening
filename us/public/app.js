@@ -1,5 +1,6 @@
 import { LANGS, STR } from './i18n.js';
 import { catFace, coupleCats, sleepyCat } from './cats.js';
+import { checkinCard, checkinHistory } from './checkin-ui.js';
 
 // ---------- tiny DOM helper (never uses innerHTML for dynamic text) ----------
 function h(tag, attrs, ...kids) {
@@ -32,7 +33,7 @@ const ICONS = {
 
 // ---------- state ----------
 const S = {
-  booting: true, me: null, couple: null, vapid: null, today: null, memories: null, moments: null, goals: null,
+  booting: true, me: null, couple: null, vapid: null, today: null, memories: null, moments: null, goals: null, checkins: null,
   error: null, route: '', push: 'unknown', lang: null, busy: false,
 };
 const $app = document.getElementById('app');
@@ -119,7 +120,7 @@ async function syncTimezone() {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   if (tz && S.me && tz !== S.me.user.tz) { try { setMe(await api('PATCH', '/me', { tz })); } catch { /* try next time */ } }
 }
-async function loadToday() { S.today = await api('GET', '/today'); }
+async function loadToday() { S.today = await api('GET', '/today'); S.checkins = await api('GET', '/checkins').catch(() => S.checkins); }
 async function refresh() {
   if (!S.me || !S.couple) return;
   try {
@@ -129,7 +130,7 @@ async function refresh() {
     const changed = JSON.stringify(before) !== JSON.stringify(S.today);
     if (!changed) return;
     if (!before?.revealed && S.today.revealed) toast(t('newMoment'));
-    const typing = document.activeElement?.tagName === 'TEXTAREA' && !S.today.mine;
+    const typing = (document.activeElement?.tagName === 'TEXTAREA' && !S.today.mine) || !!document.activeElement?.closest?.('.checkin');
     if (S.route === '' && typing && before?.date === S.today.date) patchStatus(); else render();
   } catch { /* offline banner already shown */ }
 }
@@ -289,6 +290,23 @@ function heartRow(T, date) {
   return h('div', { class: 'hearts' }, btn, r.partner && h('span', { class: 'got' }, '♡ ', withName('heartGot', T.partnerName || t('partnerFallback'))));
 }
 
+function checkinBlock(T) {
+  const c = S.checkins; if (!c) return null;
+  const mine = c.mine.find((x) => x.date === T.date) || null;
+  const theirsToday = c.theirs.find((x) => x.date === T.date);
+  return h('div', null, checkinCard({ h, t }, mine, async (data) => {
+    try { const r = await api('PUT', '/checkin', data); S.checkins.mine = [r.checkin, ...S.checkins.mine.filter((x) => x.date !== r.checkin.date)]; return r.checkin; }
+    catch (e) { throw new Error(e.offline ? t('offline') : errText(e.code)); }
+  }), theirsToday && h('div', { class: 'note', style: 'margin-bottom:18px' }, t('cPartnerShared', { name: c.partnerName || t('partnerFallback') })),
+  h('div', { class: 'center', style: 'margin-bottom:6px' }, h('button', { class: 'link', onclick: () => nav('checkins') }, t('cHistory'))));
+}
+function checkinsView() {
+  const c = S.checkins;
+  const wrap = h('div', null, h('div', { class: 'top' }, brand(), h('button', { class: 'link', onclick: () => nav('') }, t('back'))), h('h2', { style: 'margin-bottom:18px' }, t('cHistoryTitle')));
+  wrap.append(c ? checkinHistory({ h, t }, c.mine, c.theirs, c.partnerName || t('partnerFallback'), fullDate) : loadingView());
+  return wrap;
+}
+
 function gestureCard(T) {
   const tip = T.question.tip?.[lang()];
   return tip ? h('div', { class: 'card soft gesture' }, h('div', { class: 'eyebrow' }, t('gestureTitle')), h('p', { class: 'answer', style: 'font-size:16px' }, tip)) : null;
@@ -358,6 +376,7 @@ function todayView() {
     out.push(statusLine(T));
   }
 
+  out.push(checkinBlock(T));
   // one gentle, dismissible offer — only after they've taken part today
   if (T.mine && S.push === 'ready' && S.me.user.notify_enabled && !LS.get('us.nudge')) {
     out.push(h('div', { class: 'card soft nudge' }, h('span', null, t('nudgeText', { time: S.me.user.notify_time })),
@@ -483,14 +502,14 @@ function settingsView() {
     h('p', { class: 'small center', style: 'margin:0 8px 18px' }, t('about')),
     h('div', { class: 'center' }, h('button', { class: 'btn ghost', onclick: async () => {
       try { if (S.push === 'active') await disablePush(); await api('POST', '/auth/logout'); } catch { /* ignore */ }
-      S.me = null; S.couple = null; S.today = S.memories = S.moments = S.goals = null; S.lang = detectLang(); applyLang(); nav(''); render();
+      S.me = null; S.couple = null; S.today = S.memories = S.moments = S.goals = S.checkins = null; S.lang = detectLang(); applyLang(); nav(''); render();
     } }, t('signOut'))));
 }
 
 function tabs() {
   const items = [['', 'today', t('navToday')], ['dreams', 'dreams', t('navDreams')], ['memories', 'memories', t('navMemories')], ['settings', 'settings', t('navSettings')]];
   return h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'bar' },
-    items.map(([r, ic, label]) => h('a', { href: r ? `#/${r}` : '#/', 'aria-current': (S.route === r || (r === '' && S.route === 'moments')) ? 'page' : null }, icon(ICONS[ic]), label))));
+    items.map(([r, ic, label]) => h('a', { href: r ? `#/${r}` : '#/', 'aria-current': (S.route === r || (r === '' && (S.route === 'moments' || S.route === 'checkins'))) ? 'page' : null }, icon(ICONS[ic]), label))));
 }
 
 // ---------- render ----------
@@ -506,6 +525,7 @@ function render() {
   else if (!S.me) { $app.className = 'noav'; view = authView(); }
   else if (!S.couple) { $app.className = 'noav'; view = setupView(); }
   else if (S.route === 'dreams') view = dreamsView();
+  else if (S.route === 'checkins') view = checkinsView();
   else if (S.route === 'memories') view = S.memErr ? errorView(() => { S.memErr = false; S.memories = null; render(); }) : memoriesView();
   else if (S.route === 'settings') view = settingsView();
   else if (S.route === 'moments') view = S.momErr ? errorView(() => { S.momErr = false; S.moments = null; render(); }) : momentsView();

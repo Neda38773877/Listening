@@ -145,3 +145,13 @@ nav.tabs a[aria-current=page] svg{stroke:var(--rose)}
 .check input:checked+span::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .check input:focus-visible+span{box-shadow:0 0 0 4px rgba(111,134,104,.25)}
 .gesture{background:var(--sage-soft);border-color:#d6dfd0}
+
+/* ---------- check-in ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;font-size:14.5px;color:var(--ink);cursor:default}
+button.chip{cursor:pointer;transition:.15s}
+button.chip:hover{background:var(--blush)}
+.chip.on{background:var(--blush);border-color:var(--blush-deep)}
+.ck-share{display:flex;gap:12px;align-items:flex-start;margin-top:18px;color:var(--ink);font-size:15px;cursor:pointer}
+.ck-share input{width:20px;height:20px;padding:0;margin:3px 0 0;flex:none;accent-color:var(--sage-deep)}
+.checkin label{margin-top:16px}

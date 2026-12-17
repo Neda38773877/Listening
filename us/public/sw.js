@@ -1,6 +1,6 @@
 // Offline shell + push. API calls are never cached: private answers must not sit in a cache.
-const CACHE = 'us-shell-v3';
-const SHELL = ['/', '/style.css', '/app.js', '/i18n.js', '/cats.js', '/icon.svg', '/manifest.webmanifest'];
+const CACHE = 'us-shell-v4';
+const SHELL = ['/', '/style.css', '/app.js', '/i18n.js', '/cats.js', '/checkin-ui.js', '/icon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

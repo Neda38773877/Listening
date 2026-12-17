@@ -92,6 +92,20 @@ CREATE TABLE IF NOT EXISTS goals (
   created_at INTEGER NOT NULL
 );
 
+-- Evening check-in. PRIVATE to its author; the partner only ever sees rows with shared=1.
+CREATE TABLE IF NOT EXISTS checkins (
+  couple_id  INTEGER NOT NULL REFERENCES couples(id),
+  user_id    INTEGER NOT NULL REFERENCES users(id),
+  qdate      TEXT NOT NULL,
+  mood       TEXT NOT NULL,
+  unsaid     TEXT NOT NULL,
+  needs      TEXT NOT NULL,   -- JSON array
+  note       TEXT NOT NULL DEFAULT '',
+  shared     INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, qdate)
+);
+
 -- Primary key = the duplicate-notification guard: a (user, kind, day) pair can be claimed once.
 CREATE TABLE IF NOT EXISTS notif_log (
   user_id    INTEGER NOT NULL,

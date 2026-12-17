@@ -35,6 +35,16 @@ const mock = ({ uid }) => {
   await B.click('.heart-btn'); await A.waitForSelector('.got');
   await A.screenshot({ path: process.argv[2] || '/tmp/artifact-a.png' });
   await A.waitForSelector('.gesture');
+  // check-in: private first
+  await A.click('.checkin .chip:has-text("Hurt")'); await A.click('.checkin .chip:has-text("A little")'); await A.click('.checkin .chip:has-text("To be heard")');
+  await A.fill('.checkin textarea', 'I felt unheard at dinner'); await A.click('.checkin button:has-text("Save check-in")'); await A.waitForSelector('.checkin .ck-sum');
+  let db2 = await A.evaluate(() => JSON.parse(localStorage.getItem('mockdb')));
+  assert.ok(Object.keys(db2).some((k) => k.startsWith('data/users/uA/c_')));
+  assert.ok(!Object.keys(db2).some((k) => k.startsWith('shares/')), 'private check-in leaked into shares');
+  // then share it
+  await A.click('.checkin button:has-text("Edit")'); await A.click('.ck-share input'); await A.click('.checkin button:has-text("Save check-in")');
+  await B.waitForSelector('text=مرور با تو به اشتراک گذاشت');
+  await B.click('button.link:has-text("مرورها")'); await B.waitForSelector('text=unheard'); await B.click('nav.tabs a:nth-child(1)');
   // dreams: shared instantly
   await A.click('nav.tabs a:nth-child(2)'); await A.fill('.card:nth-of-type(1) input[type=text], section:nth-of-type(1) form input', 'Own a small house with a garden'); await A.press('section:nth-of-type(1) form input', 'Enter');
   await B.click('nav.tabs a:nth-child(2)'); await B.waitForSelector('text=Own a small house');

@@ -365,6 +365,30 @@ export function createApp() {
     res.json({ ok: true });
   });
 
+  // ---------- evening check-in (private unless shared) ----------
+  const MOODS = ['close', 'okay', 'distant', 'hurt'], UNSAID = ['no', 'little', 'yes'], NEEDS = ['heard', 'closeness', 'help', 'time', 'thanks', 'space', 'none'];
+  const ckOut = (r) => ({ date: r.qdate, mood: r.mood, unsaid: r.unsaid, needs: JSON.parse(r.needs), note: r.note, shared: !!r.shared });
+  api.get('/checkins', needUser, (req, res) => {
+    const couple = coupleOf(req.user);
+    const p = partnerOf(req.user);
+    const mine = db.prepare('SELECT * FROM checkins WHERE user_id=? ORDER BY qdate DESC LIMIT 120').all(req.user.id).map(ckOut);
+    // the partner's rows are filtered IN SQL: unshared check-ins never leave the database
+    const theirs = p ? db.prepare('SELECT * FROM checkins WHERE user_id=? AND couple_id=? AND shared=1 ORDER BY qdate DESC LIMIT 120').all(p.id, couple.id).map(ckOut) : [];
+    res.json({ mine, theirs, partnerName: p?.name ?? null });
+  });
+  api.put('/checkin', needUser, json, (req, res) => {
+    const couple = coupleOf(req.user);
+    const b = req.body || {};
+    const needs = Array.isArray(b.needs) ? [...new Set(b.needs)].filter((n) => NEEDS.includes(n)) : [];
+    const note = typeof b.note === 'string' ? b.note.trim().slice(0, 1000) : '';
+    if (!MOODS.includes(b.mood) || !UNSAID.includes(b.unsaid) || !needs.length) throw bad();
+    const { qdate } = dayInfo(couple);
+    db.prepare(`INSERT INTO checkins(couple_id,user_id,qdate,mood,unsaid,needs,note,shared,updated_at) VALUES(?,?,?,?,?,?,?,?,?)
+                ON CONFLICT(user_id,qdate) DO UPDATE SET mood=excluded.mood, unsaid=excluded.unsaid, needs=excluded.needs, note=excluded.note, shared=excluded.shared, updated_at=excluded.updated_at`)
+      .run(couple.id, req.user.id, qdate, b.mood, b.unsaid, JSON.stringify(needs), note, b.shared ? 1 : 0, Date.now());
+    res.json({ checkin: ckOut(db.prepare('SELECT * FROM checkins WHERE user_id=? AND qdate=?').get(req.user.id, qdate)) });
+  });
+
   // ---------- dreams ----------
   const goalOut = (g, me) => ({ id: g.id, kind: g.kind, text: g.text, done: !!g.done, mine: g.user_id === me, by: g.by });
   api.get('/goals', needUser, (req, res) => {

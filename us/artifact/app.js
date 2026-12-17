@@ -60,7 +60,7 @@ function localYmd(date, tz) {
 const daysBetween = (a, b) => { const t = (s) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((t(b) - t(a)) / 864e5); };
 
 // ---------- state ----------
-const S = { ready: false, fatal: null, uid: null, lang: null, name: '', members: [], entries: [], keys: [], hearts: [], memories: [], goals: [], priv: {}, plain: {}, route: 'today', draft: '', form: null };
+const S = { ready: false, fatal: null, uid: null, lang: null, name: '', members: [], entries: [], keys: [], hearts: [], memories: [], goals: [], shares: [], priv: {}, plain: {}, route: 'today', draft: '', form: null };
 const $app = document.getElementById('app'), $toast = document.getElementById('toast'), $off = document.getElementById('offline');
 let db = null, toastT;
 const lang = () => S.lang || 'en';
@@ -130,7 +130,7 @@ let prevRevealed = null;
 function onData() {
   const T = today();
   if (T) { const r = dayState(T.qdate).revealed; if (prevRevealed === false && r) toast(t('newMoment')); prevRevealed = r; }
-  const ae = document.activeElement, typing = ae?.tagName === 'TEXTAREA' || (ae?.tagName === 'INPUT' && !/checkbox|file|radio|button|submit/.test(ae.type));
+  const ae = document.activeElement, typing = ae?.tagName === 'TEXTAREA' || (ae?.tagName === 'INPUT' && !/checkbox|file|radio|button|submit/.test(ae.type)) || !!ae?.closest?.('.checkin');
   if (!typing) render(); else patchStatus();
   reveals();
 }
@@ -146,6 +146,7 @@ async function start(hot = {}) {
     listen('entries', (r) => { S.entries = r; });
     listen('keys', (r) => { S.keys = r; });
     listen('hearts', (r) => { S.hearts = r; });
+    listen('shares', (r) => { S.shares = r; });
     listen('goals', (r) => { S.goals = r.sort((a, b) => Number(a.done) - Number(b.done) || b.at - a.at); });
     listen('memories', (r) => { S.memories = r.sort((a, b) => (b.mdate || '').localeCompare(a.mdate || '') || b.at - a.at); });
     db.collection('data/users/' + S.uid).onSnapshot((snap) => {
@@ -209,6 +210,29 @@ function dreamsView() {
   return wrap;
 }
 
+function checkinBlock(T) {
+  const c = couple();
+  const mine = S.priv['c_' + T.qdate] || null;
+  const theirsToday = c.partner && S.shares.find((x) => x.date === T.qdate && x.uid === c.partner.uid);
+  return h('div', null, checkinCard({ h, t }, mine && { ...mine, date: T.qdate }, async (data) => {
+    const rec = { ...data, date: T.qdate, at: Date.now() };
+    try {
+      await db.doc(`data/users/${S.uid}/c_${T.qdate}`).set(rec);               // always saved privately first
+      if (data.shared) await db.doc(`shares/${T.qdate}_${S.uid}`).set({ ...rec, uid: S.uid }); // a shared copy only if chosen
+      else await db.doc(`shares/${T.qdate}_${S.uid}`).delete();
+      return rec;
+    } catch { throw new Error(x('writeFail')); }
+  }), theirsToday && h('div', { class: 'note', style: 'margin-bottom:18px' }, t('cPartnerShared', { name: c.partner.name || t('partnerFallback') })),
+  h('div', { class: 'center', style: 'margin-bottom:6px' }, h('button', { class: 'link', onclick: () => { S.route = 'checkins'; render(); } }, t('cHistory'))));
+}
+function checkinsView() {
+  const c = couple();
+  const mine = Object.entries(S.priv).filter(([k]) => k.startsWith('c_')).map(([, v]) => v);
+  const theirs = c.partner ? S.shares.filter((x) => x.uid === c.partner.uid) : [];
+  return h('div', null, h('div', { class: 'top' }, brand(), h('button', { class: 'link', onclick: () => { S.route = 'today'; render(); } }, t('back'))), h('h2', { style: 'margin-bottom:18px' }, t('cHistoryTitle')),
+    checkinHistory({ h, t }, mine, theirs, c.partner?.name || t('partnerFallback'), fullDate));
+}
+
 function todayView() {
   const T = today(), c = couple(); if (!T) return loading();
   const st = dayState(T.qdate), q = T.q.text[lang()], pname = c.partner?.name || t('partnerFallback');
@@ -245,6 +269,7 @@ function todayView() {
     out.push(qcard(h('div', null, st.mine?.skipped && h('div', { class: 'note', style: 'margin-bottom:14px' }, t('skippedMsg')), form)));
     out.push(statusLine(T, st));
   }
+  out.push(checkinBlock(T));
   out.push(h('div', { class: 'center', style: 'margin-top:8px' }, h('button', { class: 'link', onclick: () => { S.route = 'moments'; render(); } }, t('earlier'))));
   return h('div', null, out);
 }
@@ -317,7 +342,7 @@ function settingsView() {
 
 function tabs() {
   const items = [['today', t('navToday')], ['dreams', t('navDreams')], ['memories', t('navMemories')], ['settings', t('navSettings')]];
-  return h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'bar' }, items.map(([r, label]) => h('a', { href: '#', role: 'button', 'aria-current': (S.route === r || (r === 'today' && S.route === 'moments')) ? 'page' : null, onclick: (e) => { e.preventDefault(); S.route = r; render(); window.scrollTo(0, 0); } }, icon(ICONS[r]), label))));
+  return h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'bar' }, items.map(([r, label]) => h('a', { href: '#', role: 'button', 'aria-current': (S.route === r || (r === 'today' && (S.route === 'moments' || S.route === 'checkins'))) ? 'page' : null, onclick: (e) => { e.preventDefault(); S.route = r; render(); window.scrollTo(0, 0); } }, icon(ICONS[r]), label))));
 }
 
 function render() {
@@ -329,7 +354,7 @@ function render() {
   else if (!S.ready) view = loading();
   else if (c.full) view = h('div', { class: 'card center' }, icon(sleepyCat()), h('p', { class: 'lead', style: 'margin:0' }, x('full')));
   else if (!c.me) view = introView();
-  else { nav = true; view = S.route === 'dreams' ? dreamsView() : S.route === 'memories' ? memoriesView() : S.route === 'settings' ? settingsView() : S.route === 'moments' ? momentsView() : todayView(); }
+  else { nav = true; view = S.route === 'dreams' ? dreamsView() : S.route === 'checkins' ? checkinsView() : S.route === 'memories' ? memoriesView() : S.route === 'settings' ? settingsView() : S.route === 'moments' ? momentsView() : todayView(); }
   $app.replaceChildren(view, nav ? tabs() : '');
   if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); try { el.setSelectionRange(ss, ss); } catch { /* not text */ } } }
 }

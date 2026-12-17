@@ -10,7 +10,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .soft-note{font-size:13.5px;color:var(--muted);text-align:center;margin:14px 8px}
 body{overscroll-behavior:none}
 `;
-const js = [lib('server/questions.js'), lib('public/i18n.js'), lib('public/cats.js'), fs.readFileSync(path.join(here, 'app.js'), 'utf8')].join('\n');
+const js = [lib('server/questions.js'), lib('public/i18n.js'), lib('public/cats.js'), lib('public/checkin-ui.js'), fs.readFileSync(path.join(here, 'app.js'), 'utf8')].join('\n');
 fs.mkdirSync(path.join(here, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(here, 'dist/index.html'), fs.readFileSync(path.join(here, 'template.html'), 'utf8').replace('/*CSS*/', () => css).replace('/*JS*/', () => js.replace(/<\/script/gi, '<\\/script')));
 console.log('built', (fs.statSync(path.join(here, 'dist/index.html')).size / 1024).toFixed(0) + ' KB');
