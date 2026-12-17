@@ -1,4 +1,5 @@
 import { LANGS, STR } from './i18n.js';
+import { catFace, coupleCats, sleepyCat } from './cats.js';
 
 // ---------- tiny DOM helper (never uses innerHTML for dynamic text) ----------
 function h(tag, attrs, ...kids) {
@@ -180,7 +181,7 @@ window.addEventListener('hashchange', () => { parseRoute(); render(); window.scr
 const nav = (r) => { location.hash = r ? `#/${r}` : '#/'; };
 
 // ---------- views ----------
-function brand() { return h('div', { class: 'brand' }, 'Us', heartSvg()); }
+function brand() { return h('div', { class: 'brand' }, 'Us', icon(catFace())); }
 
 function langSwitch(onPick, current) {
   return h('div', { class: 'seg', role: 'group', 'aria-label': t('language') },
@@ -191,7 +192,7 @@ function loadingView() {
   return h('div', { class: 'card', 'aria-busy': 'true' }, h('div', { class: 'skel', style: 'width:40%' }), h('div', { class: 'skel', style: 'width:90%;height:28px;margin:22px 0' }), h('div', { class: 'skel', style: 'width:70%' }), h('span', { class: 'small' }, t('loading')));
 }
 function errorView(retry) {
-  return h('div', { class: 'card center' }, heartSvg('bigheart'), h('h2', null, t('errorTitle')), h('p', { class: 'lead' }, t('errorText')),
+  return h('div', { class: 'card center' }, icon(sleepyCat()), h('h2', null, t('errorTitle')), h('p', { class: 'lead' }, t('errorText')),
     h('button', { class: 'btn', onclick: retry }, t('retry')));
 }
 
@@ -223,7 +224,8 @@ function authView() {
   };
   draw();
   return h('div', null,
-    h('div', { class: 'center', style: 'margin:30px 0 26px' }, h('div', { class: 'brand', style: 'justify-content:center;font-size:48px' }, 'Us', heartSvg()),
+    h('div', { class: 'center', style: 'margin:30px 0 26px' }, h('div', { class: 'brand', style: 'justify-content:center;font-size:48px' }, 'Us', icon(catFace())),
+      h('div', { class: 'center' }, icon(coupleCats())),
       h('p', { class: 'lead', style: 'margin:10px 0 0' }, t('tagline'))),
     h('div', { style: 'margin-bottom:22px' }, langSwitch((c) => { S.lang = c; applyLang(); render(); }, lang())),
     wrap);
@@ -237,7 +239,7 @@ function setupView() {
   const act = async (fn) => { err.textContent = ''; try { setMe(await fn()); try { sessionStorage.removeItem('us.join'); } catch { /* ignore */ } await loadToday(); nav(''); render(); } catch (e) { err.textContent = e.offline ? t('offline') : errText(e.code); } };
   return h('div', null,
     h('div', { class: 'top' }, brand()),
-    h('h1', null, t('setupTitle')), h('p', { class: 'lead' }, t('setupLead')),
+    h('div', { class: 'center' }, icon(coupleCats())), h('h1', null, t('setupTitle')), h('p', { class: 'lead' }, t('setupLead')),
     h('div', { class: 'card stack' },
       h('button', { class: 'btn block', onclick: () => act(() => api('POST', '/couple')) }, t('createSpace')),
       h('div', { class: 'center small' }, t('orJoin')),
@@ -252,7 +254,7 @@ function inviteCard() {
   const link = `${location.origin}/#/join/${code}`;
   const copy = async (btn) => { try { await navigator.clipboard.writeText(link); btn.textContent = t('copied'); } catch { toast(link); } };
   const copyBtn = h('button', { class: 'btn ghost', onclick: (e) => copy(e.currentTarget) }, t('copyLink'));
-  return h('div', { class: 'card' }, h('h2', null, t('inviteTitle')), h('p', { class: 'lead', style: 'margin:8px 0 18px' }, t('inviteLead')),
+  return h('div', { class: 'card' }, h('div', { class: 'center' }, icon(coupleCats())), h('h2', null, t('inviteTitle')), h('p', { class: 'lead', style: 'margin:8px 0 18px' }, t('inviteLead')),
     h('div', { class: 'code', 'aria-label': t('code') }, pretty),
     h('div', { class: 'row', style: 'margin-top:16px;justify-content:center' }, copyBtn,
       navigator.share && h('button', { class: 'btn', onclick: () => navigator.share({ title: 'Us ♡', url: link }).catch(() => {}) }, t('share'))));
@@ -342,7 +344,7 @@ function momentsView() {
     return wrap;
   }
   const { moments, partnerName } = S.moments;
-  if (!moments.length) wrap.append(h('div', { class: 'card soft center' }, heartSvg('bigheart'), h('p', { class: 'lead', style: 'margin:0' }, t('noEarlier'))));
+  if (!moments.length) wrap.append(h('div', { class: 'card soft center' }, icon(sleepyCat()), h('p', { class: 'lead', style: 'margin:0' }, t('noEarlier'))));
   for (const m of moments) {
     wrap.append(h('section', { class: 'card' }, h('div', { class: 'eyebrow' }, fullDate(m.date)),
       h('h2', { class: 'question', style: 'font-size:24px' }, m.question.text[lang()]),
@@ -399,7 +401,7 @@ function memoriesView() {
     return f;
   }
   wrap.append(addBtn, formHost);
-  if (!S.memories.length) wrap.append(h('div', { class: 'card soft center' }, heartSvg('bigheart'), h('p', { class: 'lead', style: 'margin:0' }, t('memEmpty'))));
+  if (!S.memories.length) wrap.append(h('div', { class: 'card soft center' }, icon(coupleCats()), h('p', { class: 'lead', style: 'margin:0' }, t('memEmpty'))));
   for (const m of S.memories) {
     let confirming = false;
     const delSlot = h('span');
