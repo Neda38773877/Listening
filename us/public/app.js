@@ -506,6 +506,10 @@ function settingsView() {
     } }, t('signOut'))));
 }
 
+const SHORT = { en: 'EN', fa: 'فا', sr: 'SR' };
+const langBar = () => h('div', { class: 'langbar' }, h('div', { class: 'pill', role: 'group', 'aria-label': t('language') }, LANGS.map((l) => h('button', { type: 'button', lang: l.code, 'aria-pressed': String(l.code === lang()), title: l.label,
+  onclick: async () => { try { setMe(await api('PATCH', '/me', { lang: l.code })); render(); } catch (e) { toast(e.offline ? t('offline') : errText(e.code)); } } }, SHORT[l.code]))));
+
 function tabs() {
   const items = [['', 'today', t('navToday')], ['dreams', 'dreams', t('navDreams')], ['memories', 'memories', t('navMemories')], ['settings', 'settings', t('navSettings')]];
   return h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'bar' },
@@ -530,7 +534,7 @@ function render() {
   else if (S.route === 'settings') view = settingsView();
   else if (S.route === 'moments') view = S.momErr ? errorView(() => { S.momErr = false; S.moments = null; render(); }) : momentsView();
   else view = todayView();
-  if (id === rendering) $app.replaceChildren(view, S.me && S.couple ? tabs() : '');
+  if (id === rendering) $app.replaceChildren(S.me && S.couple ? langBar() : '', view, S.me && S.couple ? tabs() : '');
 }
 
 parseRoute();

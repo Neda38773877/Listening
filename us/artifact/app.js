@@ -221,6 +221,10 @@ const brand = () => h('div', { class: 'brand' }, 'Us', icon(catFace()));
 function loading() { return h('div', { class: 'card', 'aria-busy': 'true' }, h('div', { class: 'skel', style: 'width:40%' }), h('div', { class: 'skel', style: 'width:90%;height:28px;margin:22px 0' }), h('div', { class: 'skel', style: 'width:70%' }), h('span', { class: 'small' }, t('loading'))); }
 function langSwitch(cur, pick) { return h('div', { class: 'seg', role: 'group', 'aria-label': t('language') }, LANGS.map((l) => h('button', { type: 'button', 'aria-pressed': String(l.code === cur), lang: l.code, dir: l.dir, onclick: () => pick(l.code) }, l.label))); }
 
+const SHORT = { en: 'EN', fa: 'فا', sr: 'SR' };
+const langBar = () => h('div', { class: 'langbar' }, h('div', { class: 'pill', role: 'group', 'aria-label': t('language') }, LANGS.map((l) => h('button', { type: 'button', lang: l.code, 'aria-pressed': String(l.code === lang()), title: l.label,
+  onclick: () => { S.lang = l.code; applyLang(); render(); saveSettings({ lang: l.code }); } }, SHORT[l.code]))));
+
 function introView() {
   const input = h('input', { id: 'nm', maxlength: 40, autocomplete: 'given-name', value: S.name || '' });
   const err = h('div', { class: 'err', role: 'alert' }, canWrite === false ? x('needEdit') : '');
@@ -370,7 +374,7 @@ function memoriesView() {
     const err = h('div', { class: 'err', role: 'alert' }), prev = h('div', { class: 'photo-pick' });
     const pickBtn = h('label', { class: 'btn ghost', for: 'ph', style: 'margin:0;color:var(--ink)' }, t('memPhoto'));
     const file = h('input', { type: 'file', id: 'ph', accept: 'image/*', onchange: async (e) => { const f = e.target.files[0]; if (!f) return;
-      try { S.form.photo = await prepPhoto(f); prev.replaceChildren(h('img', { src: S.form.photo, alt: '' })); pickBtn.textContent = t('memChange'); } catch { err.textContent = t('err').bad_image || ''; } } });
+      try { S.form.photo = await prepPhoto(f); prev.replaceChildren(h('img', { src: S.form.photo, alt: '' })); pickBtn.textContent = t('memChange'); } catch { err.textContent = STR[lang()].err.bad_image; } } });
     return h('form', { class: 'card', onsubmit: async (ev) => {
       ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
       if (!d.title.trim() && !d.body.trim() && !S.form.photo) return;
@@ -423,7 +427,7 @@ function render() {
   else if (c.full) view = h('div', { class: 'card center' }, icon(sleepyCat()), h('p', { class: 'lead', style: 'margin:0' }, x('full')));
   else if (!c.me) view = introView();
   else { nav = true; view = S.route === 'dreams' ? dreamsView() : S.route === 'checkins' ? checkinsView() : S.route === 'memories' ? memoriesView() : S.route === 'settings' ? settingsView() : S.route === 'moments' ? momentsView() : todayView(); }
-  $app.replaceChildren(view, nav ? tabs() : '');
+  $app.replaceChildren(nav ? langBar() : '', view, nav ? tabs() : '');
   if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); try { el.setSelectionRange(ss, ss); } catch { /* not text */ } } }
 }
 

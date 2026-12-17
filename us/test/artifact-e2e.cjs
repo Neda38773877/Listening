@@ -33,6 +33,9 @@ const mock = ({ uid }) => {
   await B.fill('#ans', 'وقتی دستم را می‌گیری'); await B.click('button:has-text("ثبت پاسخ")');
   await B.waitForSelector('.cards2', { timeout: 8000 }); await A.waitForSelector('.cards2', { timeout: 8000 });
   assert.match(await B.textContent('.cards2'), /coffee/); assert.match(await A.textContent('.cards2'), /دستم را می‌گیری/);
+  // the whole UI flips with the header switch
+  await A.click('.langbar button[lang=sr]'); await A.waitForSelector('nav.tabs a:has-text("Snovi")'); assert.equal(await A.getAttribute('html', 'lang'), 'sr-Latn');
+  await A.click('.langbar button[lang=en]'); await A.waitForSelector('nav.tabs a:has-text("Dreams")');
   // translation is opt-in; A (English) reads B's Persian answer in English
   await A.waitForSelector('text=Translate your partner’s writing'); assert.ok(!(await A.content()).includes('«TR»'));
   await A.click('button:has-text("Yes, translate")'); await A.waitForSelector('.cards2 .tr-note'); assert.match(await A.textContent('.cards2'), /«TR»/);
