@@ -7,15 +7,18 @@ const X = {
   en: { pickName: 'What should we call you?', cont: 'Continue', full: 'This space already belongs to two people.',
     share: 'Your partner isn’t here yet. Share this page with them (Share → their email, as someone who can edit). They’ll appear here when they open it.',
     wait: 'You’ve both answered ✓ Your answers unlock the moment {name} opens the app.', lite: 'This link edition updates live while it’s open. Reminders arrive with the full installable app.',
-    loadFail: 'Couldn’t open the shared space. Please reload.', writeFail: 'That couldn’t be saved. Please try again.', hint: 'Both answers unlock together.' },
+    loadFail: 'Couldn’t open the shared space. Please reload.', writeFail: 'That couldn’t be saved. Please try again.', hint: 'Both answers unlock together.',
+    needEdit: 'Your account can only view this page, so nothing can be saved. Ask the owner to share it with you again as someone who can edit.' },
   fa: { pickName: 'چه صدایت کنیم؟', cont: 'ادامه', full: 'این فضا از قبل دو نفر دارد.',
     share: 'عشقت هنوز اینجا نیست. این صفحه را برایش بفرست (Share ← ایمیلش، با دسترسی ویرایش). وقتی بازش کند اینجا ظاهر می‌شود.',
     wait: 'هر دو پاسخ داده‌اید ✓ پاسخ‌ها همین‌که {name} برنامه را باز کند، باز می‌شوند.', lite: 'این نسخه‌ی لینکی تا وقتی باز است زنده به‌روز می‌شود. یادآوری‌ها با نسخه‌ی کامل نصب‌شدنی می‌آیند.',
-    loadFail: 'فضای مشترک باز نشد. صفحه را دوباره بارگذاری کن.', writeFail: 'ذخیره نشد. دوباره امتحان کن.', hint: 'پاسخ هر دو با هم باز می‌شود.' },
+    loadFail: 'فضای مشترک باز نشد. صفحه را دوباره بارگذاری کن.', writeFail: 'ذخیره نشد. دوباره امتحان کن.', hint: 'پاسخ هر دو با هم باز می‌شود.',
+    needEdit: 'حساب تو فقط اجازه‌ی دیدن این صفحه را دارد و چیزی ذخیره نمی‌شود. از صاحب صفحه بخواه دوباره آن را با دسترسی «ویرایش» برایت به اشتراک بگذارد.' },
   sr: { pickName: 'Kako da te zovemo?', cont: 'Nastavi', full: 'Ovaj prostor već pripada dvoje.',
     share: 'Osoba koju voliš još nije ovde. Podeli ovu stranicu sa njom (Share → njena e-pošta, kao osoba koja može da menja). Pojaviće se ovde kad je otvori.',
     wait: 'Oboje ste odgovorili ✓ Odgovori se otključavaju čim {name} otvori aplikaciju.', lite: 'Ova verzija preko linka se osvežava uživo dok je otvorena. Podsetnici stižu uz punu aplikaciju koja se instalira.',
-    loadFail: 'Nije moguće otvoriti zajednički prostor. Osveži stranicu.', writeFail: 'Nije sačuvano. Pokušaj ponovo.', hint: 'Oba odgovora se otključavaju zajedno.' },
+    loadFail: 'Nije moguće otvoriti zajednički prostor. Osveži stranicu.', writeFail: 'Nije sačuvano. Pokušaj ponovo.', hint: 'Oba odgovora se otključavaju zajedno.',
+    needEdit: 'Tvoj nalog može samo da gleda ovu stranicu, pa se ništa ne može sačuvati. Zamoli vlasnika da je ponovo podeli sa tobom kao osobom koja može da menja.' },
 };
 
 // ---------- helpers ----------
@@ -62,7 +65,7 @@ const daysBetween = (a, b) => { const t = (s) => { const [y, m, d] = s.split('-'
 // ---------- state ----------
 const S = { ready: false, fatal: null, uid: null, lang: null, name: '', members: [], entries: [], keys: [], hearts: [], memories: [], goals: [], shares: [], priv: {}, plain: {}, route: 'today', draft: '', form: null };
 const $app = document.getElementById('app'), $toast = document.getElementById('toast'), $off = document.getElementById('offline');
-let db = null, toastT;
+let db = null, toastT, canWrite = null;
 const lang = () => S.lang || 'en';
 const meta = () => LANGS.find((l) => l.code === lang());
 const t = (k, v = {}) => (STR[lang()][k] ?? STR.en[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
@@ -142,6 +145,7 @@ async function start(hot = {}) {
     db = await claude.use('db');
     if (!db || !user) { S.fatal = 'loadFail'; return render(); }
     S.uid = String(await user.id());
+    try { canWrite = await user.can('data.write'); } catch { canWrite = null; }
     listen('members', (r) => { S.members = r; });
     listen('entries', (r) => { S.entries = r; });
     listen('keys', (r) => { S.keys = r; });
@@ -157,7 +161,8 @@ async function start(hot = {}) {
     setTimeout(() => { if (!S.ready) { S.ready = true; render(); } }, 10000);
   } catch { S.fatal = 'loadFail'; render(); }
 }
-async function safely(fn) { try { await fn(); } catch { toast(x('writeFail')); } }
+const failMsg = () => x(canWrite === false ? 'needEdit' : 'writeFail');
+async function safely(fn) { try { await fn(); } catch { toast(failMsg()); } }
 const saveSettings = (patch) => safely(async () => { await db.doc(`data/users/${S.uid}/settings`).set({ ...(S.priv.settings || {}), ...patch }); });
 
 // ---------- views ----------
@@ -167,17 +172,20 @@ function langSwitch(cur, pick) { return h('div', { class: 'seg', role: 'group', 
 
 function introView() {
   const input = h('input', { id: 'nm', maxlength: 40, autocomplete: 'given-name', value: S.name || '' });
-  const go = () => safely(async () => {
-    const name = input.value.trim(); if (!name) return;
+  const err = h('div', { class: 'err', role: 'alert' }, canWrite === false ? x('needEdit') : '');
+  const go = async () => {
+    const name = input.value.trim(); if (!name) return; err.textContent = '';
+    try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
     const c = couple();
     await db.doc(`members/${S.uid}`).set({ uid: S.uid, name, tz, at: Date.now(), startDate: c.first ? c.first.startDate : localYmd(new Date(), tz) });
     await saveSettings({ name, lang: lang() });
-  });
+    } catch { err.textContent = failMsg(); }
+  };
   return h('div', null,
     h('div', { class: 'center', style: 'margin:26px 0 22px' }, h('div', { class: 'brand', style: 'justify-content:center;font-size:48px' }, 'Us', icon(catFace())), icon(coupleCats()), h('p', { class: 'lead', style: 'margin:8px 0 0' }, t('tagline'))),
     h('div', { style: 'margin-bottom:20px' }, langSwitch(lang(), (c) => { S.lang = c; applyLang(); render(); })),
-    h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); go(); } }, h('label', { for: 'nm', style: 'margin-top:0' }, x('pickName')), input,
+    h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); go(); } }, h('label', { for: 'nm', style: 'margin-top:0' }, x('pickName')), input, err,
       h('div', { style: 'margin-top:18px' }, h('button', { class: 'btn block', type: 'submit' }, x('cont')))));
 }
 
