@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Us ♡</title>
+<meta name="claude:search" content="Us is a small private journal for two partners: one warm question a day, answers that stay hidden until both have answered, heart reactions and a tiny shared memories shelf. Cream, blush and sage design with cartoon cats. Available in English, Persian and Serbian.">
+<meta name="theme-color" content="#faf6f0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Vazirmatn:wght@300..700&display=swap">
+<style>
+/* ---------- tokens ---------- */
+:root{
+  --cream:#faf6f0; --paper:#fffdf9; --line:#eadfd3;
+  --ink:#3d3433; --muted:#8a7d78;
+  --blush:#f1dad4; --blush-deep:#c98a8a; --rose:#b9777a;
+  --sage:#a9b8a1; --sage-deep:#6f8668; --sage-soft:#e6ece1;
+  --radius:26px; --shadow:0 1px 2px rgba(80,55,50,.04),0 12px 34px -14px rgba(120,80,70,.18);
+  --serif:'Cormorant','Vazirmatn',Georgia,serif; --sans:'Vazirmatn',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;min-height:100dvh;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(241,218,212,.55),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(230,236,225,.7),transparent 60%);
+  background-attachment:fixed}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+.hiddenpage{visibility:hidden}
+
+main{max-width:560px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 20px calc(104px + env(safe-area-inset-bottom))}
+main.noav{padding-bottom:40px}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 4px 26px}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:30px;font-weight:500;letter-spacing:.01em;line-height:1}
+.brand svg.catface{width:34px;height:33px;flex:none}
+.cats{display:block;width:min(230px,70%);height:auto;margin:0 auto 6px}
+.cats.small{width:128px}
+.card .cats{margin-bottom:12px}
+.date{color:var(--muted);font-size:14px}
+h1,h2{font-family:var(--serif);font-weight:500;margin:0;line-height:1.2}
+h1{font-size:34px} h2{font-size:26px}
+.lead{color:var(--muted);margin:10px 0 24px}
+.small{font-size:13.5px;color:var(--muted)}
+[lang=fa] h1,[lang=fa] h2,[lang=fa] .brand,[lang=fa] .question{font-family:var(--sans)}
+
+/* ---------- cards ---------- */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;box-shadow:var(--shadow);margin-bottom:18px;animation:rise .5s ease both}
+.card.soft{background:rgba(255,253,249,.6);box-shadow:none}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{display:flex;align-items:center;gap:8px;color:var(--sage-deep);font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+[lang=fa] .eyebrow{letter-spacing:0;text-transform:none}
+.eyebrow::before{content:"";width:18px;height:1px;background:var(--sage)}
+.question{font-family:var(--serif);font-style:italic;font-size:31px;line-height:1.25;margin:0 0 20px}
+[lang=fa] .question{font-style:normal;font-size:25px;line-height:1.75;font-weight:500}
+
+/* ---------- forms ---------- */
+label{display:block;font-size:14px;color:var(--muted);margin:14px 0 6px}
+input,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 16px;outline:none;transition:border-color .2s,box-shadow .2s}
+textarea{resize:vertical;min-height:132px;line-height:1.7}
+input:focus,textarea:focus{border-color:var(--blush-deep);box-shadow:0 0 0 4px rgba(201,138,138,.15)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;border-radius:999px;padding:13px 26px;background:var(--rose);color:#fff;font-weight:500;transition:transform .15s,background .2s,opacity .2s}
+.btn:hover{background:#a96a6e} .btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.block{width:100%}
+.btn.sage{background:var(--sage-deep)} .btn.sage:hover{background:#5f7559}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)} .btn.ghost:hover{background:var(--blush)}
+.link{background:none;border:0;cursor:pointer;color:var(--muted);padding:8px 4px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.link:hover{color:var(--ink)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stack>*+*{margin-top:12px}
+.err{color:#a4474b;font-size:14px;margin:10px 2px 0;min-height:1px}
+
+/* ---------- status ---------- */
+.status{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;margin:14px 4px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.dot.on{background:var(--sage-deep);box-shadow:0 0 0 4px var(--sage-soft)}
+.note{background:var(--sage-soft);color:#4f6449;border-radius:18px;padding:14px 18px;font-size:14.5px}
+.answer{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.75;margin:0}
+.who{font-size:13px;color:var(--muted);margin-bottom:6px}
+.cards2 .card:nth-child(2){background:#fdf3f0;border-color:#f0d6d0}
+.heart-btn{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);border-radius:999px;padding:9px 18px;cursor:pointer;color:var(--muted);transition:all .2s}
+.heart-btn svg{width:18px;height:18px;fill:none;stroke:var(--rose);stroke-width:1.8}
+.heart-btn.on{background:var(--blush);border-color:var(--blush);color:var(--ink)} .heart-btn.on svg{fill:var(--rose)}
+.heart-btn.pop svg{animation:pop .45s ease}
+@keyframes pop{40%{transform:scale(1.35)}}
+.hearts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.got{color:var(--rose);font-size:14px}
+.nudge{display:flex;flex-direction:column;gap:12px;font-size:15px}
+
+/* ---------- invite ---------- */
+.code{font-family:ui-monospace,Menlo,monospace;font-size:26px;letter-spacing:.18em;text-align:center;background:var(--blush);border-radius:18px;padding:14px;direction:ltr;user-select:all}
+
+/* ---------- memories ---------- */
+.mem img{width:100%;max-height:360px;object-fit:cover;border-radius:18px;display:block;margin-bottom:14px;background:var(--line)}
+.mem h3{font-family:var(--serif);font-weight:500;font-size:24px;margin:0}
+[lang=fa] .mem h3{font-family:var(--sans)}
+.mem .when{color:var(--sage-deep);font-size:13.5px;margin:2px 0 8px}
+.fab{width:100%;border:1.5px dashed var(--blush-deep);background:transparent;color:var(--rose);border-radius:var(--radius);padding:18px;cursor:pointer;margin-bottom:18px}
+.fab:hover{background:var(--blush)}
+.photo-pick{display:flex;align-items:center;gap:14px}
+.photo-pick img{width:72px;height:72px;object-fit:cover;border-radius:16px}
+input[type=file]{display:none}
+
+/* ---------- settings ---------- */
+.seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 8px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--blush);color:var(--ink)}
+.switch{position:relative;width:52px;height:30px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.switch span{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s}
+.switch span::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked+span{background:var(--sage-deep)}
+.switch input:checked+span::after{inset-inline-start:25px}
+.switch input:focus-visible+span{box-shadow:0 0 0 4px rgba(111,134,104,.25)}
+.sep{height:1px;background:var(--line);margin:18px 0}
+input[type=time]{width:auto;direction:ltr}
+
+/* ---------- nav ---------- */
+nav.tabs{position:fixed;inset-inline:0;bottom:0;display:flex;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--cream) 62%,rgba(250,246,240,0))}
+nav.tabs .bar{display:flex;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:var(--shadow);width:100%;max-width:420px}
+nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:12px}
+nav.tabs a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a[aria-current=page]{background:var(--blush);color:var(--ink)}
+nav.tabs a[aria-current=page] svg{stroke:var(--rose)}
+
+/* ---------- states ---------- */
+.skel{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--line),#f6efe8,var(--line));background-size:200% 100%;animation:sh 1.6s infinite linear;margin:10px 0}
+@keyframes sh{to{background-position:-200% 0}}
+.center{text-align:center}
+.bigheart{width:44px;height:44px;fill:var(--blush-deep);opacity:.8;margin:0 auto 10px;display:block}
+.offline{position:sticky;top:0;z-index:5;background:#f6e7c9;color:#6a5321;text-align:center;font-size:13.5px;padding:8px 14px}
+.toast{position:fixed;inset-inline:16px;bottom:calc(98px + env(safe-area-inset-bottom));margin:auto;max-width:360px;background:var(--ink);color:#fff;text-align:center;border-radius:999px;padding:12px 20px;font-size:15px;z-index:10;animation:rise .35s ease}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (min-width:700px){main{padding-top:48px}}
+
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.soft-note{font-size:13.5px;color:var(--muted);text-align:center;margin:14px 8px}
+body{overscroll-behavior:none}
+
+</style>
+</head>
+<body>
+<div id="offline" class="offline" hidden></div>
+<main id="app" aria-live="polite"></main>
+<div id="toast" class="toast" hidden></div>
+<script type="module">
+// Every question exists in all three languages under one stable id, so the
+// meaning stays identical for both partners whichever language they read.
+// Serbian is Latin script. Wording is kept gender-neutral (Serbian verbs/adjectives
+// avoid gendered past forms) and always warm, never pressuring or comparing.
+const Q = (id, cat, en, fa, sr) => ({ id, cat, text: { en, fa, sr } });
+
+const QUESTIONS = [
+  // — emotional connection
+  Q('e1', 'emotional', 'What makes you feel most loved by your partner?',
+    'چه چیزی در رفتار عشقت بیشتر از همه به تو احساس دوست‌داشته‌شدن می‌دهد؟',
+    'Šta ti daje najjači osećaj ljubavi od osobe koju voliš?'),
+  Q('e2', 'emotional', 'When do you feel closest to your partner?',
+    'کِی بیشتر از همیشه به عشقت احساس نزدیکی می‌کنی؟',
+    'Kada se osećaš najbliže osobi koju voliš?'),
+  Q('e3', 'emotional', 'What makes you feel safe and at ease with your partner?',
+    'چه چیزی کنار عشقت به تو احساس امنیت و آرامش می‌دهد؟',
+    'Šta ti uz osobu koju voliš daje osećaj sigurnosti i mira?'),
+  Q('e4', 'emotional', 'When do you feel most understood by your partner?',
+    'کِی بیشتر از همیشه احساس می‌کنی عشقت تو را درک می‌کند؟',
+    'Kada ti se čini da te osoba koju voliš najbolje razume?'),
+  Q('e5', 'emotional', 'What do you love to hear from your partner?',
+    'چه حرفی را بیشتر از همه دوست داری از عشقت بشنوی؟',
+    'Šta najviše voliš da čuješ od osobe koju voliš?'),
+  // — appreciation & gratitude
+  Q('a1', 'appreciation', 'What is something about your partner that you deeply appreciate?',
+    'چه چیزی در عشقت هست که عمیقاً قدرش را می‌دانی؟',
+    'Šta kod osobe koju voliš iskreno ceniš?'),
+  Q('a2', 'appreciation', 'What is one little thing your partner does that makes you smile?',
+    'چه کار کوچکی از عشقت باعث می‌شود لبخند بزنی؟',
+    'Koja mala stvar osobe koju voliš ti izmami osmeh?'),
+  Q('a3', 'appreciation', 'Which quality of your partner do you admire most?',
+    'کدام ویژگی عشقت را بیشتر از همه تحسین می‌کنی؟',
+    'Kojoj osobini osobe koju voliš se najviše diviš?'),
+  Q('a4', 'appreciation', 'What in our relationship are you grateful for today?',
+    'امروز بابت چه چیزی در رابطه‌ی ما سپاسگزاری؟',
+    'Zbog čega danas osećaš zahvalnost u našoj vezi?'),
+  Q('a5', 'appreciation', 'What makes you feel proud of your partner?',
+    'چه چیزی باعث می‌شود به عشقت افتخار کنی؟',
+    'Šta kod osobe koju voliš budi u tebi osećaj ponosa?'),
+  // — understanding each other's needs
+  Q('n1', 'needs', 'What is one small way your partner could make your day better?',
+    'عشقت با چه کار کوچکی می‌تواند روزت را بهتر کند؟',
+    'Šta bi osoba koju voliš mogla malim gestom da učini da ti dan bude bolji?'),
+  Q('n2', 'needs', 'After a long day, how do you love to be supported?',
+    'بعد از یک روز طولانی، دوست داری عشقت چطور کنارت باشد؟',
+    'Posle dugog dana, kako voliš da te neko podrži?'),
+  Q('n3', 'needs', 'What brings your energy and calm back, and how can we make room for it?',
+    'چه چیزی انرژی و آرامش را به تو برمی‌گرداند و چطور می‌توانیم برایش جا باز کنیم؟',
+    'Šta ti vraća energiju i mir, i kako možemo da napravimo mesta za to?'),
+  Q('n4', 'needs', 'How do you most enjoy being shown affection: words, touch, time together, help, or small gifts?',
+    'محبت را به کدام شکل بیشتر دوست داری: حرف، لمس، وقت گذراندن با هم، کمک یا هدیه‌ی کوچک؟',
+    'Kako najviše voliš da ti se pokaže nežnost: rečima, dodirom, zajedničkim vremenom, pomoći ili malim poklonom?'),
+  Q('n5', 'needs', 'What is a small wish of yours that would mean a lot if it came true?',
+    'چه آرزوی کوچکی داری که اگر برآورده شود برایت خیلی معنا دارد؟',
+    'Koja mala želja bi ti mnogo značila kada bi se ostvarila?'),
+  // — shared memories
+  Q('m1', 'memories', 'What is your favorite memory of us?',
+    'خاطره‌ی محبوبت از ما دو نفر چیست؟',
+    'Koje je tvoje omiljeno sećanje na nas?'),
+  Q('m2', 'memories', 'What do you remember with a smile from our first days together?',
+    'از روزهای اول آشنایی‌مان چه چیزی را با لبخند به یاد می‌آوری؟',
+    'Čega se sa osmehom prisećaš iz naših prvih dana?'),
+  Q('m3', 'memories', 'Which moment had us laughing together until it hurt?',
+    'کدام لحظه بود که با هم آن‌قدر خندیدیم که اشک درآمد؟',
+    'Kog trenutka se sećaš kad smo se zajedno smejali do suza?'),
+  Q('m4', 'memories', 'What is the most beautiful place we have been to together?',
+    'زیباترین جایی که با هم رفته‌ایم کجاست؟',
+    'Koje je najlepše mesto na kom smo zajedno bili?'),
+  Q('m5', 'memories', 'Is there a song, film or place that reminds you of us?',
+    'آهنگ، فیلم یا جایی هست که تو را یاد ما بیندازد؟',
+    'Postoji li pesma, film ili mesto koje te podseća na nas?'),
+  // — romance & affection
+  Q('r1', 'romance', 'What would your perfect evening together look like?',
+    'یک شب بی‌نقص برای ما دو نفر چه شکلی است؟',
+    'Kako izgleda savršeno veče za nas dvoje?'),
+  Q('r2', 'romance', 'If you could write a short love note to your partner right now, what would it say?',
+    'اگر همین حالا می‌توانستی یک نامه‌ی عاشقانه‌ی کوتاه برای عشقت بنویسی، چه می‌نوشتی؟',
+    'Koja bi bila kratka ljubavna poruka za osobu koju voliš, da je pišeš upravo sada?'),
+  Q('r3', 'romance', 'What small romantic gesture always melts your heart?',
+    'کدام کار کوچک عاشقانه همیشه دلت را نرم می‌کند؟',
+    'Koji mali romantičan gest te uvek raznježi?'),
+  Q('r4', 'romance', 'What is your favorite way for us to say hello or goodbye?',
+    'بهترین شکل سلام و خداحافظی ما دو نفر از نظر تو چیست؟',
+    'Koji je tvoj omiljeni način da se pozdravimo ili oprostimo?'),
+  Q('r5', 'romance', 'What do you find most charming about your partner?',
+    'چه چیزی در عشقت برایت از همه دلنشین‌تر است؟',
+    'Šta kod osobe koju voliš smatraš najšarmantnijim?'),
+  // — dreams & future
+  Q('d1', 'dreams', 'What would you love us to do together soon?',
+    'دوست داری به‌زودی با هم چه کاری انجام دهیم؟',
+    'Šta bi ti bilo drago da uradimo zajedno uskoro?'),
+  Q('d2', 'dreams', 'What is one thing you would like us to experience together?',
+    'دوست داری چه تجربه‌ای را با هم داشته باشیم؟',
+    'Koje iskustvo bi ti bilo drago da zajedno doživimo?'),
+  Q('d3', 'dreams', 'How do you picture our life together in five years?',
+    'زندگی مشترک ما را پنج سال دیگر چطور تصور می‌کنی؟',
+    'Kako zamišljaš naš zajednički život za pet godina?'),
+  Q('d4', 'dreams', 'Describe a place where you dream of waking up together.',
+    'جایی را توصیف کن که دوست داری در آن با هم از خواب بیدار شویم.',
+    'Opiši mesto na kome sanjaš da se zajedno budimo.'),
+  Q('d5', 'dreams', 'What is something new you would love us to learn or try together?',
+    'چه چیز تازه‌ای را دوست داری با هم یاد بگیریم یا امتحان کنیم؟',
+    'Šta novo bi ti bilo zanimljivo da zajedno naučimo ili probamo?'),
+  // — everyday happiness
+  Q('v1', 'everyday', 'What is your favorite thing about our everyday life together?',
+    'چه چیزی از زندگی روزمره‌ی ما را بیشتر از همه دوست داری؟',
+    'Šta ti je najdraže u našem svakodnevnom životu?'),
+  Q('v2', 'everyday', 'What is your favorite little ritual of ours?',
+    'محبوب‌ترین آیین کوچک ما دو نفر چیست؟',
+    'Koji je tvoj omiljeni mali ritual među nama?'),
+  Q('v3', 'everyday', 'What does a cozy day with your partner look like?',
+    'یک روز دنج کنار عشقت چه شکلی است؟',
+    'Kako izgleda jedan udoban dan uz osobu koju voliš?'),
+  Q('v4', 'everyday', 'What is your favorite meal or treat to share together?',
+    'چه غذا یا خوراکی را بیشتر از همه دوست داری با هم قسمت کنیم؟',
+    'Koje jelo ili poslasticu najradije delimo zajedno?'),
+  Q('v5', 'everyday', 'What makes our home feel truly ours?',
+    'چه چیزی خانه‌ی ما را واقعاً «مال ما» می‌کند؟',
+    'Šta čini naš dom zaista našim?'),
+  // — fun & playful
+  Q('p1', 'playful', 'If your partner had a magical superpower, which one would you pick for them?',
+    'اگر عشقت یک ابرقدرت جادویی داشت، دوست داشتی کدام باشد؟',
+    'Kad bi osoba koju voliš imala magičnu supermoć, koja bi ti se najviše dopala?'),
+  Q('p2', 'playful', 'What is our favorite nickname or inside joke?',
+    'محبوب‌ترین لقب یا شوخی مخصوص ما دو نفر چیست؟',
+    'Koji je naš omiljeni nadimak ili šala koju razumemo samo nas dvoje?'),
+  Q('p3', 'playful', 'If our story were a film, what would it be called, and what genre would it be?',
+    'اگر داستان ما یک فیلم بود، اسمش چه می‌شد و از چه ژانری بود؟',
+    'Da je naša priča film, kako bi se zvao i kog bi bio žanra?'),
+  Q('p4', 'playful', 'If we could spend one week anywhere in the world, where would we go?',
+    'اگر می‌توانستیم یک هفته هر جای دنیا باشیم، کجا می‌رفتیم؟',
+    'Da možemo nedelju dana da provedemo bilo gde na svetu, kuda bismo otišli?'),
+  Q('p5', 'playful', 'If we were a pair of animals, which would we be, and why?',
+    'اگر ما دو حیوان بودیم، کدام حیوان‌ها بودیم و چرا؟',
+    'Kad bismo bili par životinja, koje bismo bile i zašto?'),
+];
+
+const QUESTION_BY_ID = new Map(QUESTIONS.map((q) => [q.id, q]));
+
+// ---- deterministic, per-couple order -------------------------------------
+// Categories are interleaved so consecutive days always feel different, and no
+// question repeats until all of them have been used.
+function hash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) >>> 0;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(arr, rand) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const orderCache = new Map();
+function orderFor(seedKey) {
+  if (orderCache.has(seedKey)) return orderCache.get(seedKey);
+  const rand = rng(hash(seedKey));
+  const cats = [...new Set(QUESTIONS.map((q) => q.cat))];
+  const byCat = shuffle([...cats], rand).map((c) => shuffle(QUESTIONS.filter((q) => q.cat === c), rand));
+  const order = [];
+  for (let round = 0; round < 5; round++) for (const list of byCat) if (list[round]) order.push(list[round].id);
+  orderCache.set(seedKey, order);
+  return order;
+}
+
+function questionForDay(seedKey, dayNumber) {
+  const order = orderFor(seedKey);
+  const idx = ((dayNumber % order.length) + order.length) % order.length;
+  return QUESTION_BY_ID.get(order[idx]);
+}
+
+// UI strings. Persian is right-to-left; Serbian is Latin script.
+const LANGS = [
+  { code: 'en', label: 'English', dir: 'ltr', locale: 'en-US' },
+  { code: 'fa', label: 'فارسی', dir: 'rtl', locale: 'fa-IR' },
+  { code: 'sr', label: 'Srpski', dir: 'ltr', locale: 'sr-Latn-RS' },
+];
+
+const STR = {
+  en: {
+    tagline: 'Closer, one question at a time.',
+    signIn: 'Sign in', createAccount: 'Create account', email: 'Email', password: 'Password',
+    passwordHint: 'At least 8 characters', yourName: 'Your name',
+    haveAccount: 'Already have an account? Sign in', noAccount: 'New here? Create an account',
+    setupTitle: 'A private space for two',
+    setupLead: 'Create your space and invite your partner, or join with the code you were sent.',
+    createSpace: 'Create our space', orJoin: 'or', haveCode: 'I have an invitation code',
+    codePlaceholder: 'Invitation code', join: 'Join',
+    inviteTitle: 'Invite your partner', inviteLead: 'Share this private link or code. It works for one person only.',
+    copyLink: 'Copy link', copied: 'Copied', code: 'Code', share: 'Share',
+    today: 'Today', placeholder: 'Write a few words from the heart…', submit: 'Share my answer', skip: 'Not today',
+    partnerFallback: 'Your partner',
+    partnerNone: 'No answer from {name} yet', partnerDone: '{name} has answered ♡',
+    waitingInvite: 'Waiting for your partner to join',
+    saved: 'Your answer is safe. It stays hidden until you have both answered.',
+    skippedMsg: 'You’re skipping today — no worries. You can still answer any time today.',
+    revealedTitle: 'Today’s answers are ready', you: 'You',
+    heartSend: 'Send a heart', heartSent: 'Heart sent', heartGot: 'A heart from {name}',
+    earlier: 'Earlier moments', noEarlier: 'Your shared moments will gather here.', back: 'Back',
+    navToday: 'Today', navMemories: 'Memories', navSettings: 'Settings',
+    memTitle: 'Our Memories', memEmpty: 'A photo, a date, a small note about a beautiful moment — keep it here.',
+    memAdd: 'Add a memory', memTitleField: 'Title (optional)', memBody: 'Our memory', memDate: 'Special date',
+    memPhoto: 'Add a photo', memChange: 'Change photo', memSave: 'Save', cancel: 'Cancel',
+    del: 'Delete', delConfirm: 'Delete this memory?', yes: 'Yes, delete',
+    setTitle: 'Settings', language: 'Language', notifications: 'Notifications',
+    dailyReminder: 'Daily reminder', reminderTime: 'Reminder time',
+    pushOn: 'Turn on for this device', pushActive: 'Active on this device',
+    pushBlocked: 'Notifications are blocked in your browser settings.',
+    pushUnsupported: 'This browser can’t receive push notifications. Updates will appear here when you open the app.',
+    signOut: 'Sign out', nameLabel: 'Your name', savedToast: 'Saved',
+    nudgeText: 'Would you like a gentle reminder at {time}?', nudgeYes: 'Yes, please', nudgeNo: 'Not now',
+    loading: 'Just a moment…', offline: 'You’re offline. Your words are kept safe on this device.',
+    errorTitle: 'Something went quiet', errorText: 'We couldn’t reach the server. Please try again.', retry: 'Try again',
+    newMoment: 'You have a new moment to share ❤️',
+    err: {
+      invalid_credentials: 'Email or password is not right.', email_taken: 'That email is already registered.',
+      weak_password: 'Password needs at least 8 characters.', bad_email: 'Please enter a valid email.',
+      bad_name: 'Please enter a short name.', invalid_code: 'That code isn’t right.',
+      couple_full: 'This space is full — it is only for two.', rate_limited: 'Please try again a little later.',
+      already_answered: 'Today’s answer has already been shared.', bad_image: 'That picture couldn’t be used.',
+      too_large: 'That picture is too large.', generic: 'Something went wrong. Please try again.',
+    },
+  },
+  fa: {
+    tagline: 'هر روز با یک پرسش، نزدیک‌تر.',
+    signIn: 'ورود', createAccount: 'ساخت حساب', email: 'ایمیل', password: 'گذرواژه',
+    passwordHint: 'دست‌کم ۸ نویسه', yourName: 'نام تو',
+    haveAccount: 'حساب داری؟ وارد شو', noAccount: 'تازه آمده‌ای؟ حساب بساز',
+    setupTitle: 'فضایی خصوصی برای دو نفر',
+    setupLead: 'فضای خودتان را بساز و عشقت را دعوت کن، یا با کدی که برایت فرستاده‌اند وارد شو.',
+    createSpace: 'ساخت فضای ما', orJoin: 'یا', haveCode: 'کد دعوت دارم',
+    codePlaceholder: 'کد دعوت', join: 'پیوستن',
+    inviteTitle: 'عشقت را دعوت کن', inviteLead: 'این پیوند یا کد خصوصی را بفرست. فقط برای یک نفر کار می‌کند.',
+    copyLink: 'کپی پیوند', copied: 'کپی شد', code: 'کد', share: 'اشتراک‌گذاری',
+    today: 'امروز', placeholder: 'چند کلمه از ته دل بنویس…', submit: 'ثبت پاسخ', skip: 'امروز نه',
+    partnerFallback: 'عشقت',
+    partnerNone: '{name} هنوز پاسخی نداده', partnerDone: '{name} پاسخ داده ♡',
+    waitingInvite: 'منتظر پیوستن عشقت',
+    saved: 'پاسخ تو امن است و تا وقتی هر دو پاسخ ندهید پنهان می‌ماند.',
+    skippedMsg: 'امروز را رد کردی، اشکالی ندارد. تا آخر امروز هر وقت خواستی می‌توانی پاسخ بدهی.',
+    revealedTitle: 'پاسخ‌های امروز آماده‌اند', you: 'تو',
+    heartSend: 'یک قلب بفرست', heartSent: 'قلب فرستاده شد', heartGot: 'قلبی از طرف {name}',
+    earlier: 'لحظه‌های پیشین', noEarlier: 'لحظه‌های مشترک شما اینجا جمع می‌شوند.', back: 'بازگشت',
+    navToday: 'امروز', navMemories: 'خاطره‌ها', navSettings: 'تنظیمات',
+    memTitle: 'خاطره‌های ما', memEmpty: 'یک عکس، یک تاریخ، یک یادداشت کوچک از لحظه‌ای زیبا؛ همین‌جا نگهش دار.',
+    memAdd: 'افزودن خاطره', memTitleField: 'عنوان (اختیاری)', memBody: 'خاطره‌ی ما', memDate: 'تاریخ ویژه',
+    memPhoto: 'افزودن عکس', memChange: 'تغییر عکس', memSave: 'ذخیره', cancel: 'انصراف',
+    del: 'حذف', delConfirm: 'این خاطره حذف شود؟', yes: 'بله، حذف شود',
+    setTitle: 'تنظیمات', language: 'زبان', notifications: 'اعلان‌ها',
+    dailyReminder: 'یادآوری روزانه', reminderTime: 'ساعت یادآوری',
+    pushOn: 'روشن کردن برای این دستگاه', pushActive: 'روی این دستگاه فعال است',
+    pushBlocked: 'اعلان‌ها در تنظیمات مرورگر مسدود شده‌اند.',
+    pushUnsupported: 'این مرورگر اعلان فوری را پشتیبانی نمی‌کند. وقتی برنامه را باز کنی، تازه‌ها همین‌جا نشان داده می‌شود.',
+    signOut: 'خروج', nameLabel: 'نام تو', savedToast: 'ذخیره شد',
+    nudgeText: 'ساعت {time} یک یادآوری ملایم برایت بفرستیم؟', nudgeYes: 'بله، لطفاً', nudgeNo: 'حالا نه',
+    loading: 'یک لحظه…', offline: 'آفلاین هستی. نوشته‌هایت روی همین دستگاه محفوظ می‌ماند.',
+    errorTitle: 'همه‌جا ساکت شد', errorText: 'به سرور وصل نشدیم. دوباره تلاش کن.', retry: 'تلاش دوباره',
+    newMoment: 'یک لحظه‌ی تازه برای به‌اشتراک‌گذاشتن دارید ❤️',
+    err: {
+      invalid_credentials: 'ایمیل یا گذرواژه درست نیست.', email_taken: 'این ایمیل قبلاً ثبت شده است.',
+      weak_password: 'گذرواژه دست‌کم ۸ نویسه باشد.', bad_email: 'یک ایمیل معتبر وارد کن.',
+      bad_name: 'یک نام کوتاه وارد کن.', invalid_code: 'این کد درست نیست.',
+      couple_full: 'این فضا پر است؛ فقط برای دو نفر است.', rate_limited: 'کمی بعد دوباره امتحان کن.',
+      already_answered: 'پاسخ امروز قبلاً ثبت شده است.', bad_image: 'این تصویر پذیرفته نشد.',
+      too_large: 'تصویر بیش از حد بزرگ است.', generic: 'مشکلی پیش آمد. دوباره امتحان کن.',
+    },
+  },
+  sr: {
+    tagline: 'Sve bliži, jednim pitanjem dnevno.',
+    signIn: 'Prijava', createAccount: 'Napravi nalog', email: 'E-pošta', password: 'Lozinka',
+    passwordHint: 'Najmanje 8 znakova', yourName: 'Tvoje ime',
+    haveAccount: 'Već imaš nalog? Prijavi se', noAccount: 'Prvi put ovde? Napravi nalog',
+    setupTitle: 'Privatan prostor za dvoje',
+    setupLead: 'Napravi vaš prostor i pozovi osobu koju voliš, ili se pridruži kodom koji ti je poslat.',
+    createSpace: 'Napravi naš prostor', orJoin: 'ili', haveCode: 'Imam kod za poziv',
+    codePlaceholder: 'Kod za poziv', join: 'Pridruži se',
+    inviteTitle: 'Pozovi osobu koju voliš', inviteLead: 'Podeli ovaj privatni link ili kod. Važi samo za jednu osobu.',
+    copyLink: 'Kopiraj link', copied: 'Kopirano', code: 'Kod', share: 'Podeli',
+    today: 'Danas', placeholder: 'Napiši nekoliko reči iz srca…', submit: 'Podeli odgovor', skip: 'Ne danas',
+    partnerFallback: 'Osoba koju voliš',
+    partnerNone: 'Od osobe {name} još nema odgovora', partnerDone: 'Stigao je odgovor od osobe {name} ♡',
+    waitingInvite: 'Čekamo da se pridruži osoba koju voliš',
+    saved: 'Tvoj odgovor je siguran. Ostaje skriven dok oboje ne odgovorite.',
+    skippedMsg: 'Preskačeš danas — nema problema. Možeš da odgovoriš bilo kada tokom dana.',
+    revealedTitle: 'Današnji odgovori su spremni', you: 'Ti',
+    heartSend: 'Pošalji srce', heartSent: 'Srce poslato', heartGot: 'Srce od osobe {name}',
+    earlier: 'Raniji trenuci', noEarlier: 'Vaši zajednički trenuci će se skupljati ovde.', back: 'Nazad',
+    navToday: 'Danas', navMemories: 'Uspomene', navSettings: 'Podešavanja',
+    memTitle: 'Naše uspomene', memEmpty: 'Fotografija, datum, mala beleška o lepom trenutku — čuvaj ih ovde.',
+    memAdd: 'Dodaj uspomenu', memTitleField: 'Naslov (nije obavezno)', memBody: 'Naša uspomena', memDate: 'Poseban datum',
+    memPhoto: 'Dodaj fotografiju', memChange: 'Promeni fotografiju', memSave: 'Sačuvaj', cancel: 'Otkaži',
+    del: 'Obriši', delConfirm: 'Obrisati ovu uspomenu?', yes: 'Da, obriši',
+    setTitle: 'Podešavanja', language: 'Jezik', notifications: 'Obaveštenja',
+    dailyReminder: 'Dnevni podsetnik', reminderTime: 'Vreme podsetnika',
+    pushOn: 'Uključi na ovom uređaju', pushActive: 'Aktivno na ovom uređaju',
+    pushBlocked: 'Obaveštenja su blokirana u podešavanjima pregledača.',
+    pushUnsupported: 'Ovaj pregledač ne podržava push obaveštenja. Novosti će se pojaviti ovde kad otvoriš aplikaciju.',
+    signOut: 'Odjava', nameLabel: 'Tvoje ime', savedToast: 'Sačuvano',
+    nudgeText: 'Želiš li nežan podsetnik u {time}?', nudgeYes: 'Da, molim', nudgeNo: 'Ne sada',
+    loading: 'Samo trenutak…', offline: 'Nisi na mreži. Tvoje reči su sačuvane na ovom uređaju.',
+    errorTitle: 'Nešto je utihnulo', errorText: 'Nismo mogli da dođemo do servera. Pokušaj ponovo.', retry: 'Pokušaj ponovo',
+    newMoment: 'Imate novi trenutak za deljenje ❤️',
+    err: {
+      invalid_credentials: 'E-pošta ili lozinka nisu tačni.', email_taken: 'Ova e-pošta je već registrovana.',
+      weak_password: 'Lozinka mora imati najmanje 8 znakova.', bad_email: 'E-pošta nije ispravna.',
+      bad_name: 'Unesi kratko ime.', invalid_code: 'Ovaj kod nije ispravan.',
+      couple_full: 'Ovaj prostor je popunjen; namenjen je samo za dvoje.', rate_limited: 'Pokušaj ponovo malo kasnije.',
+      already_answered: 'Današnji odgovor je već poslat.', bad_image: 'Ova slika nije prihvaćena.',
+      too_large: 'Slika je prevelika.', generic: 'Nešto nije u redu. Pokušaj ponovo.',
+    },
+  },
+};
+
+// Little cartoon cats — flat shapes, soft outline, same cream / blush / sage palette as the app.
+const INK = '#3d3433', BLUSH = '#e9b4b0', ROSE = '#b9777a';
+const HEART = 'M0 9C-14 -1 -18 -7 -18 -13c0-6 4-10 9-10 4 0 7 2 9 6 2-4 5-6 9-6 5 0 9 4 9 10 0 6-4 12-18 22z';
+
+// head centred on (0,0); `eyes`: 'happy' | 'sleep'
+const head = (fill, eyes = 'happy') => `
+  <path d="M-25-12L-24-42-6-27zM25-12L24-42 6-27z" fill="${fill}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M-21-17L-21-34-11-25zM21-17L21-34 11-25z" fill="${BLUSH}"/>
+  <ellipse cx="0" cy="0" rx="30" ry="26" fill="${fill}" stroke="${INK}" stroke-width="2.6"/>
+  <g fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    ${eyes === 'happy' ? '<path d="M-15-2q5-7 10 0M5-2q5-7 10 0"/>' : '<path d="M-15-3q5 5 10 0M5-3q5 5 10 0"/>'}
+    <path d="M0 8q-4 5-8 2M0 8q4 5 8 2"/>
+    <path d="M-31 5h-12M-30 11l-11 4M31 5h12M30 11l11 4" opacity=".6"/>
+  </g>
+  <path d="M-3.5 4.5h7L0 9z" fill="${ROSE}"/>
+  <circle cx="-19" cy="8" r="5" fill="${BLUSH}" opacity=".7"/><circle cx="19" cy="8" r="5" fill="${BLUSH}" opacity=".7"/>`;
+
+const body = (fill, tail) => `
+  <path d="${tail}" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>
+  <path d="${tail}" fill="none" stroke="${fill}" stroke-width="7.4" stroke-linecap="round"/>
+  <ellipse cx="0" cy="46" rx="27" ry="27" fill="${fill}" stroke="${INK}" stroke-width="2.6"/>
+  <ellipse cx="-10" cy="68" rx="9" ry="5" fill="${fill}" stroke="${INK}" stroke-width="2.4"/>
+  <ellipse cx="10" cy="68" rx="9" ry="5" fill="${fill}" stroke="${INK}" stroke-width="2.4"/>`;
+
+const cat = (fill, tail, eyes) => body(fill, tail) + head(fill, eyes);
+const svg = (vb, cls, inner, label = '') => `<svg class="${cls}" viewBox="${vb}" role="${label ? 'img' : 'presentation'}" ${label ? `aria-label="${label}"` : 'aria-hidden="true"'}>${inner}</svg>`;
+
+/** Tiny cat face for the wordmark. */
+const catFace = () => svg('-36 -46 72 70', 'catface', head('#fffdf9'));
+
+/** Two cats sitting close with a heart between them — used on welcome / setup / empty screens. */
+const coupleCats = () => svg('0 0 250 150', 'cats', `
+  <ellipse cx="125" cy="140" rx="95" ry="6" fill="#eadfd3"/>
+  <g transform="translate(82 56) rotate(-5)">${cat('#fffdf9', 'M24 62q34-2 26-34')}</g>
+  <g transform="translate(168 56) scale(-1 1) rotate(-5)">${cat('#cfdac8', 'M24 62q34-2 26-34')}</g>
+  <g transform="translate(125 26) scale(.55)"><path d="${HEART}" fill="${ROSE}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`);
+
+/** A sleepy cat for quiet states (errors, nothing here yet). */
+const sleepyCat = () => svg('0 0 150 150', 'cats small', `
+  <ellipse cx="75" cy="140" rx="48" ry="6" fill="#eadfd3"/>
+  <g transform="translate(75 56)">${cat('#fffdf9', 'M24 62q34-2 26-34', 'sleep')}</g>
+  <g fill="${ROSE}" font-family="Georgia,serif" font-style="italic" font-size="16"><text x="112" y="30">z</text><text x="124" y="18" font-size="12">z</text></g>`);
+
+/** Cat on the app icon (used to build icon.svg). */
+const iconMarkup = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -62 120 112"><rect x="-60" y="-62" width="120" height="112" fill="#faf6f0"/><circle cx="0" cy="-4" r="52" fill="#f1dad4"/><g transform="translate(0 -2) scale(1.1)">${head('#fffdf9')}</g><g transform="translate(0 40) scale(.5)"><path d="${HEART}" fill="${ROSE}"/></g></svg>`;
+
+// ===== Us ♡ — link edition (runs inside a claude.ai page; storage = the page's shared database) =====
+// Privacy without a server: each answer is AES-encrypted on the device BEFORE it is saved. The key stays in the
+// writer's private area (invisible even to the page owner) and is only published once the partner's answer exists.
+// So nobody — partner, owner, anyone with the link — can read an answer before both have answered.
+
+const X = {
+  en: { pickName: 'What should we call you?', cont: 'Continue', full: 'This space already belongs to two people.',
+    share: 'Your partner isn’t here yet. Share this page with them (Share → their email, as someone who can edit). They’ll appear here when they open it.',
+    wait: 'You’ve both answered ✓ Your answers unlock the moment {name} opens the app.', lite: 'This link edition updates live while it’s open. Reminders arrive with the full installable app.',
+    loadFail: 'Couldn’t open the shared space. Please reload.', writeFail: 'That couldn’t be saved. Please try again.', hint: 'Both answers unlock together.' },
+  fa: { pickName: 'چه صدایت کنیم؟', cont: 'ادامه', full: 'این فضا از قبل دو نفر دارد.',
+    share: 'عشقت هنوز اینجا نیست. این صفحه را برایش بفرست (Share ← ایمیلش، با دسترسی ویرایش). وقتی بازش کند اینجا ظاهر می‌شود.',
+    wait: 'هر دو پاسخ داده‌اید ✓ پاسخ‌ها همین‌که {name} برنامه را باز کند، باز می‌شوند.', lite: 'این نسخه‌ی لینکی تا وقتی باز است زنده به‌روز می‌شود. یادآوری‌ها با نسخه‌ی کامل نصب‌شدنی می‌آیند.',
+    loadFail: 'فضای مشترک باز نشد. صفحه را دوباره بارگذاری کن.', writeFail: 'ذخیره نشد. دوباره امتحان کن.', hint: 'پاسخ هر دو با هم باز می‌شود.' },
+  sr: { pickName: 'Kako da te zovemo?', cont: 'Nastavi', full: 'Ovaj prostor već pripada dvoje.',
+    share: 'Osoba koju voliš još nije ovde. Podeli ovu stranicu sa njom (Share → njena e-pošta, kao osoba koja može da menja). Pojaviće se ovde kad je otvori.',
+    wait: 'Oboje ste odgovorili ✓ Odgovori se otključavaju čim {name} otvori aplikaciju.', lite: 'Ova verzija preko linka se osvežava uživo dok je otvorena. Podsetnici stižu uz punu aplikaciju koja se instalira.',
+    loadFail: 'Nije moguće otvoriti zajednički prostor. Osveži stranicu.', writeFail: 'Nije sačuvano. Pokušaj ponovo.', hint: 'Oba odgovora se otključavaju zajedno.' },
+};
+
+// ---------- helpers ----------
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'style') el.style.cssText = v;
+    else if (v === true) el.setAttribute(k, ''); else el.setAttribute(k, v);
+  }
+  const add = (c) => { if (c == null || c === false) return; if (Array.isArray(c)) return c.forEach(add); el.append(c.nodeType ? c : document.createTextNode(String(c))); };
+  kids.forEach(add);
+  return el;
+}
+const icon = (m) => { const s = document.createElement('span'); s.innerHTML = m; return s.firstChild; }; // static strings only
+const HEART_PATH = 'M12 20.5C5 15.3 3 12 3 8.9 3 6.5 4.8 4.8 7 4.8c1.9 0 3.5 1.1 5 3 1.5-1.9 3.1-3 5-3 2.2 0 4 1.7 4 4.1 0 3.1-2 6.4-9 11.6z';
+const heartSvg = () => icon(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg>`);
+const ICONS = {
+  today: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg>`,
+  memories: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
+};
+const b64 = (buf) => { let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s); };
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function seal(text) {
+  const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text));
+  return { cipher: b64(ct), iv: b64(iv), key: b64(await crypto.subtle.exportKey('raw', key)) };
+}
+async function unseal(cipher, iv, keyB64) {
+  const key = await crypto.subtle.importKey('raw', unb64(keyB64), 'AES-GCM', false, ['decrypt']);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, key, unb64(cipher)));
+}
+function localYmd(date, tz) {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
+  const g = (t) => p.find((x) => x.type === t).value; return `${g('year')}-${g('month')}-${g('day')}`;
+}
+const daysBetween = (a, b) => { const t = (s) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((t(b) - t(a)) / 864e5); };
+
+// ---------- state ----------
+const S = { ready: false, fatal: null, uid: null, lang: null, name: '', members: [], entries: [], keys: [], hearts: [], memories: [], priv: {}, plain: {}, route: 'today', draft: '', form: null };
+const $app = document.getElementById('app'), $toast = document.getElementById('toast'), $off = document.getElementById('offline');
+let db = null, toastT;
+const lang = () => S.lang || 'en';
+const meta = () => LANGS.find((l) => l.code === lang());
+const t = (k, v = {}) => (STR[lang()][k] ?? STR.en[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
+const x = (k, v = {}) => (X[lang()][k] ?? X.en[k]).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
+const toast = (m) => { $toast.textContent = m; $toast.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $toast.hidden = true; }, 4200); };
+const fmt = (ymd, o) => { const [y, m, d] = ymd.split('-').map(Number); return new Intl.DateTimeFormat(meta().locale, o).format(new Date(y, m - 1, d, 12)); };
+const longDate = (d) => fmt(d, { weekday: 'long', day: 'numeric', month: 'long' });
+const fullDate = (d) => fmt(d, { day: 'numeric', month: 'long', year: 'numeric' });
+function applyLang() { const m = meta(); document.documentElement.lang = m.code === 'sr' ? 'sr-Latn' : m.code; document.documentElement.dir = m.dir; }
+function detectLang() { const n = (navigator.language || 'en').toLowerCase(); return n.startsWith('fa') ? 'fa' : /^(sr|hr|bs)/.test(n) ? 'sr' : 'en'; }
+window.addEventListener('offline', () => { $off.hidden = false; $off.textContent = STR[lang()].offline; });
+window.addEventListener('online', () => { $off.hidden = true; });
+
+// ---------- derived data ----------
+const couple = () => {
+  const ms = [...S.members].sort((a, b) => a.at - b.at || a.uid.localeCompare(b.uid)).slice(0, 2);
+  const me = ms.find((m) => m.uid === S.uid) || null;
+  return { ms, me, partner: ms.find((m) => m.uid !== S.uid) || null, first: ms[0] || null, full: !me && ms.length >= 2 };
+};
+function today() {
+  const c = couple(); if (!c.first) return null;
+  const qdate = localYmd(new Date(), c.first.tz || 'UTC');
+  const q = questionForDay(`couple-${c.first.uid}-${c.first.at}`, daysBetween(c.first.startDate, qdate));
+  return { qdate, q };
+}
+const entry = (date, uid) => S.entries.find((e) => e.date === date && e.uid === uid);
+const keyOf = (date, uid) => S.keys.find((k) => k.date === date && k.uid === uid);
+function dayState(date) {
+  const c = couple(), mine = entry(date, S.uid), theirs = c.partner && entry(date, c.partner.uid);
+  const both = !!(mine && !mine.skipped && theirs && !theirs.skipped);
+  const myText = S.priv['k_' + date]?.text ?? null;
+  const theirText = both ? S.plain[date + '_' + c.partner.uid] ?? null : null;
+  return { mine, theirs, both, revealed: both && theirText != null && myText != null, myText, theirText,
+    hearts: { mine: S.hearts.some((r) => r.date === date && r.uid === S.uid), partner: !!c.partner && S.hearts.some((r) => r.date === date && r.uid === c.partner.uid) } };
+}
+
+// ---------- the reveal engine: runs on every data change ----------
+let working = false, again = false;
+async function reveals() {
+  if (working) { again = true; return; }
+  working = true;
+  try {
+    const c = couple(); if (!c.me || !c.partner) return;
+    for (const e of S.entries.filter((e) => e.uid === S.uid && !e.skipped)) {
+      const theirs = entry(e.date, c.partner.uid);
+      const k = S.priv['k_' + e.date];
+      if (theirs && !theirs.skipped && k && !keyOf(e.date, S.uid)) await db.doc(`keys/${e.date}_${S.uid}`).set({ uid: S.uid, date: e.date, key: k.key }); // publish MY key only after theirs is committed
+    }
+    let changed = false;
+    for (const e of S.entries.filter((e) => e.uid === c.partner.uid && !e.skipped)) {
+      const id = e.date + '_' + e.uid, k = keyOf(e.date, e.uid);
+      if (k && S.plain[id] == null && entry(e.date, S.uid) && !entry(e.date, S.uid).skipped) {
+        try { S.plain[id] = await unseal(e.cipher, e.iv, k.key); changed = true; } catch { S.plain[id] = '…'; changed = true; }
+      }
+    }
+    if (changed) render();
+  } catch (err) { console.warn('reveal', err); } finally { working = false; if (again) { again = false; reveals(); } }
+}
+
+// ---------- data wiring ----------
+function listen(path, fn) {
+  return db.collection(path).onSnapshot((snap) => { fn(snap.docs.map((d) => ({ id: d.id, ...d.data() }))); onData(); }, () => { S.fatal = 'loadFail'; render(); });
+}
+let prevRevealed = null;
+function onData() {
+  const T = today();
+  if (T) { const r = dayState(T.qdate).revealed; if (prevRevealed === false && r) toast(t('newMoment')); prevRevealed = r; }
+  const typing = document.activeElement?.tagName === 'TEXTAREA' || document.activeElement?.tagName === 'INPUT';
+  if (!typing) render(); else patchStatus();
+  reveals();
+}
+async function start(hot = {}) {
+  S.draft = hot.draft || '';
+  S.lang = detectLang(); applyLang(); render();
+  try {
+    const user = await claude.use('user');
+    db = await claude.use('db');
+    if (!db || !user) { S.fatal = 'loadFail'; return render(); }
+    S.uid = String(await user.id());
+    listen('members', (r) => { S.members = r; });
+    listen('entries', (r) => { S.entries = r; });
+    listen('keys', (r) => { S.keys = r; });
+    listen('hearts', (r) => { S.hearts = r; });
+    listen('memories', (r) => { S.memories = r.sort((a, b) => (b.mdate || '').localeCompare(a.mdate || '') || b.at - a.at); });
+    db.collection('data/users/' + S.uid).onSnapshot((snap) => {
+      S.priv = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
+      if (S.priv.settings?.lang && STR[S.priv.settings.lang]) { S.lang = S.priv.settings.lang; applyLang(); }
+      S.name = S.priv.settings?.name || S.name; S.ready = true; onData();
+    }, () => { S.fatal = 'loadFail'; render(); });
+    setTimeout(() => { if (!S.ready) { S.ready = true; render(); } }, 10000);
+  } catch { S.fatal = 'loadFail'; render(); }
+}
+async function safely(fn) { try { await fn(); } catch { toast(x('writeFail')); } }
+const saveSettings = (patch) => safely(async () => { await db.doc(`data/users/${S.uid}/settings`).set({ ...(S.priv.settings || {}), ...patch }); });
+
+// ---------- views ----------
+const brand = () => h('div', { class: 'brand' }, 'Us', icon(catFace()));
+function loading() { return h('div', { class: 'card', 'aria-busy': 'true' }, h('div', { class: 'skel', style: 'width:40%' }), h('div', { class: 'skel', style: 'width:90%;height:28px;margin:22px 0' }), h('div', { class: 'skel', style: 'width:70%' }), h('span', { class: 'small' }, t('loading'))); }
+function langSwitch(cur, pick) { return h('div', { class: 'seg', role: 'group', 'aria-label': t('language') }, LANGS.map((l) => h('button', { type: 'button', 'aria-pressed': String(l.code === cur), lang: l.code, dir: l.dir, onclick: () => pick(l.code) }, l.label))); }
+
+function introView() {
+  const input = h('input', { id: 'nm', maxlength: 40, autocomplete: 'given-name', value: S.name || '' });
+  const go = () => safely(async () => {
+    const name = input.value.trim(); if (!name) return;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const c = couple();
+    await db.doc(`members/${S.uid}`).set({ uid: S.uid, name, tz, at: Date.now(), startDate: c.first ? c.first.startDate : localYmd(new Date(), tz) });
+    await saveSettings({ name, lang: lang() });
+  });
+  return h('div', null,
+    h('div', { class: 'center', style: 'margin:26px 0 22px' }, h('div', { class: 'brand', style: 'justify-content:center;font-size:48px' }, 'Us', icon(catFace())), icon(coupleCats()), h('p', { class: 'lead', style: 'margin:8px 0 0' }, t('tagline'))),
+    h('div', { style: 'margin-bottom:20px' }, langSwitch(lang(), (c) => { S.lang = c; applyLang(); render(); })),
+    h('form', { class: 'card', onsubmit: (e) => { e.preventDefault(); go(); } }, h('label', { for: 'nm', style: 'margin-top:0' }, x('pickName')), input,
+      h('div', { style: 'margin-top:18px' }, h('button', { class: 'btn block', type: 'submit' }, x('cont')))));
+}
+
+function statusLine(T, st) {
+  const c = couple();
+  let txt;
+  if (!c.partner) txt = t('waitingInvite');
+  else { const name = c.partner.name || t('partnerFallback'); const [a, b = ''] = t(st.theirs && !st.theirs.skipped ? 'partnerDone' : 'partnerNone', { name: '\u0000' }).split('\u0000'); txt = [a, h('bdi', null, name), b]; }
+  return h('div', { class: 'status', id: 'status' }, h('span', { class: 'dot' + (st.theirs && !st.theirs.skipped ? ' on' : '') }), h('span', null, txt));
+}
+function patchStatus() { const T = today(); const el = document.getElementById('status'); if (T && el) el.replaceWith(statusLine(T, dayState(T.qdate))); }
+
+function todayView() {
+  const T = today(), c = couple(); if (!T) return loading();
+  const st = dayState(T.qdate), q = T.q.text[lang()], pname = c.partner?.name || t('partnerFallback');
+  const out = [h('div', { class: 'top' }, brand(), h('div', { class: 'date' }, longDate(T.qdate)))];
+  if (!c.partner) out.push(h('div', { class: 'card' }, h('div', { class: 'center' }, icon(coupleCats())), h('p', { class: 'lead', style: 'margin:0' }, x('share'))));
+  const qcard = (inner) => h('section', { class: 'card' }, h('div', { class: 'eyebrow' }, st.revealed ? t('revealedTitle') : t('today')), h('h1', { class: 'question' }, q), inner);
+  if (st.revealed) {
+    out.push(qcard(null));
+    out.push(h('div', { class: 'cards2' }, h('div', { class: 'card' }, h('div', { class: 'who' }, t('you')), h('p', { class: 'answer', dir: 'auto' }, st.myText)),
+      h('div', { class: 'card' }, h('div', { class: 'who' }, h('bdi', null, pname)), h('p', { class: 'answer', dir: 'auto' }, st.theirText))));
+    const hearts = h('div', { class: 'hearts' }, h('button', { class: 'heart-btn' + (st.hearts.mine ? ' on' : ''), 'aria-pressed': String(st.hearts.mine), onclick: () => safely(async () => {
+      const ref = db.doc(`hearts/${T.qdate}_${S.uid}`); if (st.hearts.mine) await ref.delete(); else await ref.set({ uid: S.uid, date: T.qdate });
+    }) }, heartSvg(), st.hearts.mine ? t('heartSent') : t('heartSend')), st.hearts.partner && h('span', { class: 'got' }, '♡ ' + t('heartGot', { name: pname })));
+    out.push(hearts);
+  } else if (st.mine && !st.mine.skipped) {
+    out.push(qcard(h('div', null, h('div', { class: 'who' }, t('you')), h('p', { class: 'answer', dir: 'auto' }, st.myText ?? ''),
+      h('div', { class: 'note', style: 'margin-top:18px' }, st.both ? x('wait', { name: pname }) : t('saved')))));
+    out.push(statusLine(T, st));
+  } else {
+    const err = h('div', { class: 'err', role: 'alert' });
+    const ta = h('textarea', { id: 'ans', dir: 'auto', maxlength: 1500, placeholder: t('placeholder'), 'aria-label': q }); ta.value = S.draft;
+    const send = h('button', { class: 'btn', type: 'submit', disabled: !ta.value.trim() }, t('submit'));
+    ta.addEventListener('input', () => { S.draft = ta.value; send.disabled = !ta.value.trim(); });
+    const form = h('form', { onsubmit: async (ev) => {
+      ev.preventDefault(); const text = ta.value.trim(); if (!text) return; send.disabled = true;
+      try {
+        const sealed = await seal(text);
+        await db.doc(`data/users/${S.uid}/k_${T.qdate}`).set({ key: sealed.key, text });          // private first …
+        await db.doc(`entries/${T.qdate}_${S.uid}`).set({ uid: S.uid, date: T.qdate, qid: T.q.id, skipped: false, cipher: sealed.cipher, iv: sealed.iv, at: Date.now() }); // … then the sealed answer
+        S.draft = '';
+      } catch { err.textContent = x('writeFail'); send.disabled = false; }
+    } }, ta, err, h('div', { class: 'row', style: 'margin-top:14px' }, send,
+      !st.mine && h('button', { class: 'link', type: 'button', onclick: () => safely(() => db.doc(`entries/${T.qdate}_${S.uid}`).set({ uid: S.uid, date: T.qdate, qid: T.q.id, skipped: true, at: Date.now() })) }, t('skip'))));
+    out.push(qcard(h('div', null, st.mine?.skipped && h('div', { class: 'note', style: 'margin-bottom:14px' }, t('skippedMsg')), form)));
+    out.push(statusLine(T, st));
+  }
+  out.push(h('div', { class: 'center', style: 'margin-top:8px' }, h('button', { class: 'link', onclick: () => { S.route = 'moments'; render(); } }, t('earlier'))));
+  return h('div', null, out);
+}
+
+function momentsView() {
+  const c = couple(), T = today();
+  const wrap = h('div', null, h('div', { class: 'top' }, brand(), h('button', { class: 'link', onclick: () => { S.route = 'today'; render(); } }, t('back'))), h('h2', { style: 'margin-bottom:18px' }, t('earlier')));
+  const days = [...new Set(S.entries.map((e) => e.date))].filter((d) => T && d < T.qdate).sort().reverse().map((d) => ({ d, st: dayState(d) })).filter((m) => m.st.revealed);
+  if (!days.length) wrap.append(h('div', { class: 'card soft center' }, icon(sleepyCat()), h('p', { class: 'lead', style: 'margin:0' }, t('noEarlier'))));
+  for (const { d, st } of days) {
+    const q = QUESTION_BY_ID.get(st.mine.qid);
+    wrap.append(h('section', { class: 'card' }, h('div', { class: 'eyebrow' }, fullDate(d)), q && h('h2', { class: 'question', style: 'font-size:24px' }, q.text[lang()]),
+      h('div', { class: 'who' }, t('you')), h('p', { class: 'answer', dir: 'auto' }, st.myText), h('div', { class: 'sep' }),
+      h('div', { class: 'who' }, h('bdi', null, c.partner?.name || t('partnerFallback'))), h('p', { class: 'answer', dir: 'auto' }, st.theirText),
+      (st.hearts.mine || st.hearts.partner) && h('div', { class: 'got', style: 'margin-top:12px' }, '♡'.repeat(Number(st.hearts.mine) + Number(st.hearts.partner)))));
+  }
+  return wrap;
+}
+
+async function prepPhoto(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const k = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  return cv.toDataURL('image/jpeg', 0.68); // re-encoded on the device: small, and location data is dropped
+}
+function memoriesView() {
+  const wrap = h('div', null, h('div', { class: 'top' }, brand()), h('h2', { style: 'margin-bottom:18px' }, t('memTitle')));
+  const host = h('div');
+  const addBtn = h('button', { class: 'fab', onclick: () => { S.form = { photo: null }; addBtn.hidden = true; host.replaceChildren(form()); } }, '♡  ' + t('memAdd'));
+  function form() {
+    const err = h('div', { class: 'err', role: 'alert' }), prev = h('div', { class: 'photo-pick' });
+    const pickBtn = h('label', { class: 'btn ghost', for: 'ph', style: 'margin:0;color:var(--ink)' }, t('memPhoto'));
+    const file = h('input', { type: 'file', id: 'ph', accept: 'image/*', onchange: async (e) => { const f = e.target.files[0]; if (!f) return;
+      try { S.form.photo = await prepPhoto(f); prev.replaceChildren(h('img', { src: S.form.photo, alt: '' })); pickBtn.textContent = t('memChange'); } catch { err.textContent = t('err').bad_image || ''; } } });
+    return h('form', { class: 'card', onsubmit: async (ev) => {
+      ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
+      if (!d.title.trim() && !d.body.trim() && !S.form.photo) return;
+      try { const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        await db.doc('memories/' + id).set({ uid: S.uid, title: d.title.trim().slice(0, 80), body: d.body.trim().slice(0, 1500), mdate: d.date || '', photo: S.form.photo || '', at: Date.now() }); S.form = null; render();
+      } catch { err.textContent = x('writeFail'); } } },
+      h('label', { for: 'mt', style: 'margin-top:0' }, t('memTitleField')), h('input', { id: 'mt', name: 'title', maxlength: 80 }),
+      h('label', { for: 'mb' }, t('memBody')), h('textarea', { id: 'mb', name: 'body', dir: 'auto', maxlength: 1500, style: 'min-height:96px' }),
+      h('label', { for: 'md' }, t('memDate')), h('input', { id: 'md', name: 'date', type: 'date', dir: 'ltr' }),
+      h('div', { style: 'margin-top:16px' }, h('div', { class: 'photo-pick' }, pickBtn, prev), file), err,
+      h('div', { class: 'row', style: 'margin-top:18px' }, h('button', { class: 'btn', type: 'submit' }, t('memSave')), h('button', { class: 'link', type: 'button', onclick: () => { S.form = null; host.replaceChildren(); addBtn.hidden = false; } }, t('cancel'))));
+  }
+  wrap.append(addBtn, host);
+  if (!S.memories.length) wrap.append(h('div', { class: 'card soft center' }, icon(coupleCats()), h('p', { class: 'lead', style: 'margin:0' }, t('memEmpty'))));
+  for (const m of S.memories) {
+    let sure = false; const slot = h('span');
+    const draw = () => slot.replaceChildren(sure ? h('span', null, h('button', { class: 'link', onclick: () => safely(() => db.doc('memories/' + m.id).delete()) }, t('yes')), h('button', { class: 'link', onclick: () => { sure = false; draw(); } }, t('cancel')))
+      : h('button', { class: 'link', onclick: () => { sure = true; draw(); } }, t('del')));
+    draw();
+    wrap.append(h('article', { class: 'card mem' }, m.photo && h('img', { src: m.photo, alt: m.title || '' }), m.title && h('h3', { dir: 'auto' }, m.title), m.mdate && h('div', { class: 'when' }, fullDate(m.mdate)),
+      m.body && h('p', { class: 'answer', dir: 'auto', style: 'font-size:16px' }, m.body), h('div', { class: 'row', style: 'margin-top:8px;justify-content:flex-end' }, slot)));
+  }
+  return wrap;
+}
+
+function settingsView() {
+  const c = couple();
+  const name = h('input', { id: 'sn', value: S.name, maxlength: 40, onchange: (e) => { const v = e.target.value.trim(); if (!v) return; S.name = v;
+    safely(async () => { await saveSettings({ name: v }); if (c.me) await db.doc(`members/${S.uid}`).set({ ...c.me, name: v }); toast(t('savedToast')); }); } });
+  return h('div', null, h('div', { class: 'top' }, brand()), h('h2', { style: 'margin-bottom:18px' }, t('setTitle')),
+    h('div', { class: 'card' }, h('label', { for: 'sn', style: 'margin-top:0' }, t('nameLabel')), name, h('div', { class: 'sep' }), h('label', { style: 'margin-top:0' }, t('language')),
+      langSwitch(lang(), (l) => { S.lang = l; applyLang(); render(); saveSettings({ lang: l }); })),
+    h('p', { class: 'soft-note' }, x('lite')));
+}
+
+function tabs() {
+  const items = [['today', t('navToday')], ['memories', t('navMemories')], ['settings', t('navSettings')]];
+  return h('nav', { class: 'tabs', 'aria-label': 'Main' }, h('div', { class: 'bar' }, items.map(([r, label]) => h('a', { href: '#', role: 'button', 'aria-current': (S.route === r || (r === 'today' && S.route === 'moments')) ? 'page' : null, onclick: (e) => { e.preventDefault(); S.route = r; render(); window.scrollTo(0, 0); } }, icon(ICONS[r]), label))));
+}
+
+function render() {
+  applyLang();
+  const focusId = document.activeElement?.id, ss = document.activeElement?.selectionStart;
+  let view, nav = false;
+  const c = couple();
+  if (S.fatal) view = h('div', { class: 'card center' }, icon(sleepyCat()), h('h2', null, t('errorTitle')), h('p', { class: 'lead' }, x(S.fatal)), h('button', { class: 'btn', onclick: () => location.reload() }, t('retry')));
+  else if (!S.ready) view = loading();
+  else if (c.full) view = h('div', { class: 'card center' }, icon(sleepyCat()), h('p', { class: 'lead', style: 'margin:0' }, x('full')));
+  else if (!c.me) view = introView();
+  else { nav = true; view = S.route === 'memories' ? memoriesView() : S.route === 'settings' ? settingsView() : S.route === 'moments' ? momentsView() : todayView(); }
+  $app.replaceChildren(view, nav ? tabs() : '');
+  if (focusId) { const el = document.getElementById(focusId); if (el) { el.focus(); try { el.setSelectionRange(ss, ss); } catch { /* not text */ } } }
+}
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ draft: S.draft }));
+if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
+
+</script>
+</body>
+</html>
